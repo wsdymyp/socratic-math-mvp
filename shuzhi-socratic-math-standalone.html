@@ -1,0 +1,5217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>「数智伴学」零打字家庭数学苏格拉底 ABCD 伴学 · 手写草稿识图 · 限时测评</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
+  <style>
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --accent: #7c3aed;
+  --success: #059669;
+  --warn: #d97706;
+  --danger: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: #0f172a;
+  color: #f8fafc;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  font-size: 24px;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.view-switcher {
+  display: flex;
+  background: #1e293b;
+  padding: 3px;
+  border-radius: 8px;
+  gap: 4px;
+}
+
+.view-btn {
+  background: transparent;
+  color: #cbd5e1;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-top-highlight {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-top-exam {
+  background: linear-gradient(135deg, #d97706, #ea580c);
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Workspace Layout */
+.workspace {
+  display: grid;
+  gap: 16px;
+  padding: 14px 18px 28px;
+  max-width: 1660px;
+  margin: 0 auto;
+}
+
+.workspace.split-mode {
+  grid-template-columns: 1.04fr 0.96fr;
+}
+
+.workspace.student-only {
+  grid-template-columns: 1fr;
+  max-width: 940px;
+}
+
+.workspace.student-only .parent-pane {
+  display: none;
+}
+
+.workspace.parent-only {
+  grid-template-columns: 1fr;
+  max-width: 1080px;
+}
+
+.workspace.parent-only .student-pane {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .workspace.split-mode {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pane,
+.tutor-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.student-header {
+  background: linear-gradient(135deg, #dbeafe, #eff6ff);
+  border: 1px solid #bfdbfe;
+}
+
+.parent-header {
+  background: linear-gradient(135deg, #ede9fe, #f5f3ff);
+  border: 1px solid #ddd6fe;
+}
+
+.pane-title-group,
+.timer-group,
+.row-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-badge {
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.badge-student {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.badge-parent {
+  background: #6d28d9;
+  color: #fff;
+}
+
+.guard-pill {
+  background: #ffffff;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.lock-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: #047857;
+  background: #d1fae5;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.think-timer {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.think-timer.cooldown {
+  color: #b45309;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.section-mini-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.row-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.grade-chip {
+  font-size: 11.5px;
+  color: #4338ca;
+  background: #e0e7ff;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.select-input,
+.text-input,
+.draft-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-family: inherit;
+  background: #fff;
+  color: var(--text);
+}
+
+.problem-selector-card .select-input {
+  margin-top: 6px;
+}
+
+.problem-stem-box {
+  margin-top: 10px;
+  background: #f8fafc;
+  border-left: 4px solid var(--primary);
+  padding: 12px 14px;
+  border-radius: 6px;
+}
+
+.stem-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.stem-content {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+
+/* Offline TeX Math Fallback */
+.offline-math {
+  font-family: "Times New Roman", "STIXGeneral", Cambria, serif;
+  font-size: 1.08em;
+  padding: 0 2px;
+}
+
+.offline-math-block {
+  display: block;
+  text-align: center;
+  margin: 8px 0;
+  font-family: "Times New Roman", "STIXGeneral", Cambria, serif;
+  font-size: 1.18em;
+}
+
+.tex-frac {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  padding: 0 3px;
+  font-size: 0.92em;
+  line-height: 1.15;
+}
+
+.tex-frac .num {
+  border-bottom: 1.3px solid currentColor;
+  padding: 0 3px 1px;
+}
+
+.tex-frac .den {
+  padding: 1px 3px 0;
+}
+
+/* Dynamic Socratic Ladder */
+.dependency-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.ladder-steps {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.l-step {
+  flex: 1;
+  text-align: center;
+  padding: 6px 6px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+}
+
+.l-step.done {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
+.l-step.current {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+}
+
+/* ==================== Socratic A/B/C/D Touch Cards ==================== */
+.completed-trail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.completed-trail:empty {
+  display: none;
+}
+
+.trail-item {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 7px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  color: #166534;
+  line-height: 1.5;
+}
+
+.socratic-prompt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stage-pill {
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.socratic-prompt-tex {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.7;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.mcq-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+@media (max-width: 640px) {
+  .mcq-options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mcq-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  color: #0f172a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.mcq-opt-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: #eff6ff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.12);
+}
+
+.opt-letter {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+  color: #1d4ed8;
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.opt-tex-body {
+  flex: 1;
+  overflow-x: auto;
+}
+
+.mcq-opt-btn.opt-wrong {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+  opacity: 0.85;
+}
+
+.mcq-opt-btn.opt-wrong .opt-letter {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.mcq-opt-btn.opt-selected {
+  background: #eff6ff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.mcq-opt-btn.opt-selected .opt-letter {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.mcq-opt-btn.opt-correct {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.mcq-opt-btn.opt-correct .opt-letter {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+}
+
+.feedback-banner {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.fb-wrong {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.fb-guard {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+.fb-correct {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+/* ==================== Handwriting Scratchpad Canvas ==================== */
+.canvas-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.tool-left {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tool-btn {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tool-btn.active {
+  background: #1e40af;
+  color: #fff;
+  border-color: #1e40af;
+}
+
+.upload-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.stroke-pill {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid #cbd5e1;
+}
+
+.grid-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: none;
+  background-color: #fffdf7;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.draft-ocr-box {
+  margin-top: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Variant Box */
+.variant-box {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1.5px solid #f59e0b;
+}
+
+.variant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #92400e;
+}
+
+.variant-badge {
+  background: #d97706;
+  color: #fff;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+
+.variant-stem {
+  margin-top: 8px;
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ==================== Photo Upload & Worksheet Samples ==================== */
+.photo-dropzone {
+  border: 2px dashed #93c5fd;
+  background: #eff6ff;
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.photo-dropzone:hover {
+  background: #dbeafe;
+}
+
+.uploaded-preview-img {
+  max-height: 160px;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+.photo-samples-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 680px) {
+  .photo-samples-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.photo-sample-card {
+  background: #fffef9;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.photo-sample-card:hover,
+.photo-sample-card.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.15);
+}
+
+.photo-paper-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1d4ed8;
+  margin-bottom: 4px;
+}
+
+.photo-paper-body {
+  font-size: 12.5px;
+  color: #1e293b;
+  line-height: 1.5;
+}
+
+/* ==================== Exam Mode & Parent Dashboard ==================== */
+.exam-active-card {
+  border: 2px solid #f59e0b;
+}
+
+.exam-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1px solid #fde68a;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.exam-badge-pill {
+  display: inline-block;
+  background: #d97706;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-bottom: 4px;
+}
+
+.exam-title-text {
+  margin: 0;
+  font-size: 17px;
+  color: #78350f;
+}
+
+.exam-countdown-box {
+  text-align: center;
+  background: #fff;
+  border: 1.5px solid #f59e0b;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+
+.cd-label {
+  font-size: 11px;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.cd-clock {
+  font-size: 22px;
+  font-weight: 800;
+  color: #dc2626;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-q-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.q-nav-pill {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.q-nav-pill.answered {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.q-nav-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.exam-q-body {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.exam-q-index {
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 14px;
+}
+
+.tex-display-box {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 14px;
+  margin: 10px 0 12px;
+}
+
+.exam-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.exam-nav-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.report-hero {
+  background: linear-gradient(135deg, #eff6ff, #eef2ff);
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.report-score-big {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.report-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.rep-item {
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #10b981;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.rep-item.rep-wrong {
+  border-left-color: #ef4444;
+  background: #fffafb;
+}
+
+.parent-exam-status {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12.5px;
+}
+
+.hist-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Common Buttons & Analytics */
+button {
+  font-family: inherit;
+}
+
+.btn-primary,
+.btn-accent,
+.btn-secondary,
+.btn-success {
+  border: none;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #0f172a;
+  color: #fff;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-mini-add {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-mini-danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-exam-action {
+  background: #ea580c;
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-print-paper {
+  background: #6d28d9;
+  color: #fff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 7px;
+}
+
+.probe-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.probe-chip {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.chip-purple {
+  background: #f3e8ff;
+  border-color: #c084fc;
+  color: #6b21a8;
+  font-weight: 600;
+}
+
+.sample-draft-btns,
+.draft-step-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.step-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.step-ok {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.step-err {
+  background: #fee2f2;
+  color: #991b1b;
+}
+
+.live-indicator {
+  font-size: 12px;
+  color: #5b21b6;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .control-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ctrl-item label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kpi-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+
+.kpi-val {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.kpi-warn .kpi-val {
+  color: var(--warn);
+}
+
+.kpi-danger .kpi-val {
+  color: var(--danger);
+}
+
+.kpi-ok .kpi-val {
+  color: var(--success);
+}
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.telemetry-stream {
+  max-height: 145px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tele-item {
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border-left: 3.5px solid #94a3b8;
+  background: #f8fafc;
+}
+
+.tele-item.sev-info {
+  border-left-color: #3b82f6;
+}
+
+.tele-item.sev-success {
+  border-left-color: #10b981;
+  background: #f0fdf4;
+}
+
+.tele-item.sev-warn {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.tele-item.sev-danger {
+  border-left-color: #ef4444;
+  background: #fef2f2;
+}
+
+.tele-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.tele-detail {
+  color: #475569;
+  font-size: 11.5px;
+}
+
+.dual-analytics-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .dual-analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bkt-legend {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.lg-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.lg-red {
+  background: #ef4444;
+}
+
+.lg-yellow {
+  background: #f59e0b;
+}
+
+.lg-green {
+  background: #10b981;
+}
+
+.bkt-list,
+.error-matrix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bkt-row,
+.err-row {
+  font-size: 12px;
+}
+
+.bkt-row-top,
+.err-top {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.bkt-bar-bg,
+.err-bar-bg {
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.bkt-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.err-bar-fill {
+  height: 100%;
+  background: #8b5cf6;
+  border-radius: 99px;
+}
+
+.prereq-trace-box {
+  margin-top: 10px;
+  background: #fef2f2;
+  border: 1px dashed #fca5a5;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: #991b1b;
+  line-height: 1.5;
+}
+
+.ebbinghaus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.eb-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+}
+
+.eb-title {
+  font-weight: 700;
+}
+
+.eb-sub {
+  color: #b45309;
+  margin: 2px 0 4px;
+}
+
+.btn-mini-verify {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.briefing-content {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #14532d;
+}
+
+/* Modals */
+.hidden {
+  display: none !important;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 14px;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 16px 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.modal-wide {
+  max-width: 780px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 10px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group {
+  margin-top: 10px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.advanced-details {
+  margin-top: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+}
+
+.advanced-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #475569;
+}
+
+.exam-picker-list {
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f8fafc;
+}
+
+.picker-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.picker-main {
+  flex: 1;
+}
+
+.picker-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+
+.picker-stem {
+  font-size: 13px;
+  color: #334155;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+
+.modal-footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.error-tip {
+  margin-top: 8px;
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dot-off,
+.dot-on {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-off {
+  background: #94a3b8;
+}
+
+.dot-on {
+  background: #10b981;
+}
+
+/* ==================== Android 手机原生底部导航与移动端适配 ==================== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  body {
+    padding-bottom: 68px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .topbar {
+    padding: 8px 12px;
+  }
+
+  .brand-sub,
+  .view-switcher,
+  #btnOpenPhotoModal,
+  #btnOpenExamModal {
+    display: none;
+  }
+
+  .brand-title {
+    font-size: 13.5px;
+  }
+
+  .workspace {
+    padding: 10px 10px 24px;
+  }
+
+  .mcq-options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mcq-opt-btn {
+    padding: 13px 14px;
+    font-size: 14.5px;
+  }
+
+  .kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    border-top: 1px solid #cbd5e1;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 90;
+  }
+
+  .m-nav-item {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+
+  .m-nav-item .m-icon {
+    font-size: 18px;
+  }
+
+  .m-nav-item.active {
+    color: #2563eb;
+  }
+}
+
+
+</style>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">📐</span>
+      <div>
+        <div class="brand-title">「数智伴学」家庭数学零打字苏格拉底伴学与全域学情系统</div>
+        <div class="brand-sub">全程 ABCD 启发点选 · 方格手写草稿/拍照识图 · 防盲猜风控 · 闭卷限时测评</div>
+      </div>
+    </div>
+
+    <div class="view-switcher" id="viewSwitcher">
+      <button class="view-btn active" data-view="split">⚡ 双端同屏联调</button>
+      <button class="view-btn" data-view="student">🎓 仅孩子触控端</button>
+      <button class="view-btn" data-view="parent">📊 仅家长管控端</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-top-highlight" id="btnOpenPhotoModal">📸 拍题识图入库</button>
+      <button class="btn-top-exam" id="btnOpenExamModal">📝 安排限时测试</button>
+      <button class="btn-outline" id="btnOpenLlmModal">🤖 视觉大模型 API <span id="llmStatusDot" class="dot-off"></span></button>
+      <button class="btn-ghost" id="btnResetDemo">🔄 重置学情</button>
+    </div>
+  </header>
+
+  <main class="workspace split-mode" id="workspace">
+    <!-- ==================== 左侧：孩子零打字触控平板端 ==================== -->
+    <section class="pane student-pane" id="studentPane">
+      <div class="pane-header student-header">
+        <div class="pane-title-group">
+          <span class="role-badge badge-student" id="studentModeBadge">🎓 孩子触控伴学端（零键盘输入）</span>
+          <span class="guard-pill" id="activeGuardrailBadge">小学五年级·算术思维护栏</span>
+        </div>
+        <div class="timer-group">
+          <span class="lock-tag" id="studentLockTag">🛡️ ABCD 防盲猜保护已开启</span>
+          <span class="think-timer" id="thinkTimerBadge">⏱️ 审题计时 0s</span>
+        </div>
+      </div>
+
+      <!-- ===== 模式 A：限时闭卷考场（手写草稿画板 + ABCD 点选） ===== -->
+      <div id="studentExamZone" class="hidden">
+        <div id="examInProgressCard" class="card exam-active-card">
+          <div class="exam-banner">
+            <div>
+              <div class="exam-badge-pill">📝 限时摸底测试进行中 · 苏格拉底提示已封存</div>
+              <h3 class="exam-title-text" id="examActiveTitle">家庭数学限时摸底测</h3>
+            </div>
+            <div class="exam-countdown-box">
+              <div class="cd-label">剩余时间</div>
+              <div class="cd-clock" id="examCountdownClock">10:00</div>
+            </div>
+          </div>
+
+          <div class="exam-q-nav" id="examQuestionNav"></div>
+
+          <div class="exam-q-body">
+            <div class="row-between">
+              <span class="exam-q-index" id="examQIndexLabel">第 1 / 3 题</span>
+              <span class="grade-chip" id="examQKpLabel">考查考点</span>
+            </div>
+            <div class="stem-content tex-display-box" id="examQStemBox"></div>
+
+            <!-- 考场手写演算草稿板 -->
+            <div class="canvas-wrapper">
+              <div class="row-between" style="margin-bottom:6px;">
+                <span class="field-label">✍️ 考场手写演算区（请动笔演算后再选 ABCD，0 笔草稿将触发盲选风险标记）：</span>
+                <div class="row-inline">
+                  <span class="stroke-pill" id="examStrokeBadge">已写 0 笔</span>
+                  <label class="probe-chip" style="cursor:pointer;">
+                    📷 拍草稿图
+                    <input type="file" id="examDraftFileInput" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" class="probe-chip" id="btnExamClearCanvas">🗑️ 清空画板</button>
+                </div>
+              </div>
+              <canvas id="examDraftCanvas" width="680" height="150" class="grid-canvas"></canvas>
+            </div>
+
+            <!-- 考场 A/B/C/D 触控选项 -->
+            <div style="margin-top:12px;">
+              <div class="field-label" style="margin-bottom:8px;">🎯 请点选本题正确选项（A / B / C / D）：</div>
+              <div class="mcq-options-grid" id="examOptionsGrid"></div>
+            </div>
+          </div>
+
+          <div class="exam-footer-bar">
+            <div class="exam-nav-btns">
+              <button class="btn-secondary" id="btnExamPrev">⬅️ 上一题</button>
+              <button class="btn-primary" id="btnExamNext">下一题 ➡️</button>
+            </div>
+            <button class="btn-success" id="btnSubmitExamPaper">✅ 交卷并查看学情诊断</button>
+          </div>
+        </div>
+
+        <!-- 考后自动阅卷成绩单 -->
+        <div id="examReportCard" class="card exam-report-card hidden">
+          <div class="report-hero" id="examReportHero"></div>
+          <div class="report-items-list" id="examReportItems"></div>
+          <div class="row-between" style="margin-top: 14px;">
+            <span class="probe-hint">💡 点击任意错题的「苏格拉底 ABCD 启发订正」，教练将用分步选择题带你彻底搞懂！</span>
+            <button class="btn-primary" id="btnExitExamView">↩️ 返回日常苏格拉底伴学</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 模式 B：日常零打字苏格拉底 ABCD 启发伴学区 ===== -->
+      <div id="studentTutorZone" class="tutor-zone">
+        <!-- 题目展示与拍题入口 -->
+        <div class="card problem-selector-card">
+          <div class="row-between">
+            <label for="problemSelect" class="field-label">📚 当前练习题目（支持拍照识题）：</label>
+            <div class="row-inline">
+              <span class="grade-chip" id="problemGradeTag">初中七年级</span>
+              <button class="btn-mini-danger hidden" id="btnDeleteCustomProb">🗑️ 删除此题</button>
+              <button class="btn-mini-add" id="btnQuickPhotoProb">📸 拍题识图</button>
+            </div>
+          </div>
+          <select id="problemSelect" class="select-input"></select>
+          <div class="problem-stem-box">
+            <div class="stem-label">📖 原题题面（标准 TeX 排版）</div>
+            <div class="stem-content" id="problemStemText">加载中...</div>
+          </div>
+        </div>
+
+        <!-- 苏格拉底台阶进度条 -->
+        <div class="card ladder-card">
+          <div class="row-between">
+            <span class="section-mini-title">🪜 苏格拉底启发闯关进度（全程点选 ABCD 推进）</span>
+            <span class="dependency-tag" id="hintDependencyBadge">零错选通关态</span>
+          </div>
+          <div class="ladder-steps" id="dynamicLadderSteps"></div>
+        </div>
+
+        <!-- 苏格拉底 A/B/C/D 核心交互卡片 -->
+        <div class="card socratic-mcq-card">
+          <!-- 已通关的历史台阶轨迹 -->
+          <div id="completedStepsTrail" class="completed-trail"></div>
+
+          <!-- 当前激活的苏格拉底选择题 -->
+          <div id="activeStepContainer">
+            <div class="socratic-prompt-header">
+              <span class="stage-pill" id="curStagePill">L1 审题锚定</span>
+              <span class="probe-hint">手指轻点下方 A / B / C / D 回答教练追问</span>
+            </div>
+            <div class="socratic-prompt-tex" id="curPromptTex"></div>
+
+            <!-- ABCD 四个大触控卡片 -->
+            <div class="mcq-options-grid" id="socraticOptionsGrid"></div>
+          </div>
+
+          <!-- 诊断反馈横幅（选错反问 / 防盲猜拦截 / 母题通关提示） -->
+          <div id="socraticFeedbackBanner" class="feedback-banner hidden"></div>
+        </div>
+
+        <!-- 同构变式验真（同样为 A/B/C/D 零打字点选！） -->
+        <div class="card variant-box hidden" id="variantBox">
+          <div class="variant-header">
+            <span>🔐 防“伪掌握”强制闭环：同构变式题独立点选验真</span>
+            <span class="variant-badge" id="variantStatusBadge">请选 A/B/C/D</span>
+          </div>
+          <div class="variant-stem" id="variantStemText"></div>
+          <div class="mcq-options-grid" id="variantOptionsGrid" style="margin-top:10px;"></div>
+          <div id="variantFeedbackBanner" class="feedback-banner hidden" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- iPad 风格方格手写草稿画板 + 纸质草稿拍照识图（彻底告别打字输算式） -->
+        <div class="card draft-card">
+          <div class="row-between" style="margin-bottom: 6px;">
+            <span class="section-mini-title">✍️ 手写演算草稿板 & 纸质草稿拍照识图排雷</span>
+            <span class="stroke-pill" id="tutorStrokeBadge">本题已动笔 0 笔</span>
+          </div>
+
+          <!-- 画板工具栏 & 仿真手写样张 -->
+          <div class="canvas-toolbar">
+            <div class="tool-left">
+              <button type="button" class="tool-btn active" id="btnPenBlue">🖊️ 钢笔</button>
+              <button type="button" class="tool-btn" id="btnPenRed">🖍️ 红笔</button>
+              <button type="button" class="tool-btn" id="btnEraser">🧽 橡皮</button>
+              <button type="button" class="tool-btn" id="btnUndoStroke">↩️ 撤销</button>
+              <button type="button" class="tool-btn" id="btnClearCanvas">🗑️ 清空</button>
+              <label class="tool-btn upload-label">
+                📷 拍纸质草稿照
+                <input type="file" id="draftPhotoInput" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
+            <button type="button" class="btn-secondary" id="btnRecognizeDraft">📸 AI 识图批改草稿</button>
+          </div>
+
+          <!-- 一键载入高仿真手写笔迹样张（方便在电脑上直接测试手写草稿识图排雷） -->
+          <div class="sample-draft-btns" id="handwritingSampleBtns" style="margin-bottom:6px;"></div>
+
+          <canvas id="tutorDraftCanvas" width="700" height="175" class="grid-canvas"></canvas>
+
+          <!-- AI 草稿识图转 TeX 与逐行错因报告区 -->
+          <div id="draftOcrResultBox" class="draft-ocr-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 右侧：家长微信管控、测试组卷与全域学情驾驶舱 ==================== -->
+    <section class="pane parent-pane" id="parentPane">
+      <div class="pane-header parent-header">
+        <div class="pane-title-group">
+          <span class="role-badge badge-parent">家长管控与全域学情驾驶舱</span>
+          <span class="live-indicator"><span class="pulse-dot"></span> 毫秒级行为与动笔监测中</span>
+        </div>
+        <div class="row-inline">
+          <button class="btn-exam-action" id="btnParentAssignExam">📝 安排限时测试</button>
+          <button type="button" class="btn-print-paper" id="btnOpenWeeklyPaper" style="border:none;cursor:pointer;">
+            🖨️ 查看《周末15分钟靶向卷》
+          </button>
+        </div>
+      </div>
+
+      <!-- 一、事前管控中心 -->
+      <div class="card control-card">
+        <div class="card-title">🛡️ 一、 事前管控策略下发（修改后左侧孩子端即时生效）</div>
+        <div class="control-grid">
+          <div class="ctrl-item">
+            <label>新课标教材与防超纲护栏</label>
+            <select id="ctrlGradeGuardrail" class="select-input">
+              <option value="小学五年级（人教版·算术思维护栏）">小学五年级（人教版·禁用方程护栏）</option>
+              <option value="初中七年级（人教版·一元一次方程）">初中七年级（人教版·一元一次方程）</option>
+              <option value="初中八年级（人教版·全等与函数）">初中八年级（人教版·全等与函数）</option>
+            </select>
+          </div>
+          <div class="ctrl-item">
+            <label>ABCD 防盲猜秒选保护冷却</label>
+            <select id="ctrlAntiRush" class="select-input">
+              <option value="4">新选项弹出前 4 秒防盲选（推荐）</option>
+              <option value="8">前 8 秒强审题冷却（重度防蒙题）</option>
+              <option value="0">关闭秒选冷却（0 秒）</option>
+            </select>
+          </div>
+          <div class="ctrl-item">
+            <label>辅导模式控制</label>
+            <select id="ctrlTutorMode" class="select-input">
+              <option value="strict">严格启发模式（必做同构变式验真）</option>
+              <option value="exam_sprint">考前快速复盘模式</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二、阶段测试安排与历史档案 -->
+      <div class="card exam-manage-card">
+        <div class="row-between" style="margin-bottom: 8px;">
+          <div class="card-title" style="margin-bottom: 0;">📋 二、 限时闭卷测试安排与成绩档案</div>
+          <div class="row-inline">
+            <button class="probe-chip chip-purple" id="btnQuickWeakExam">🎯 一键下发“薄弱红黄灯”限时测</button>
+            <button class="probe-chip" id="btnCustomPickExam">⚙️ 自主选题组卷...</button>
+          </div>
+        </div>
+        <div id="parentExamStatusBox" class="parent-exam-status"></div>
+      </div>
+
+      <!-- 三、事中行为与草稿动笔监测流水 -->
+      <div class="card telemetry-card">
+        <div class="card-title">📡 三、 事中伴学过程监测（防盲猜 ABCD + 草稿动笔笔画追踪）</div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiFocus">18/45m</div>
+            <div class="kpi-label">纯净专注时长</div>
+          </div>
+          <div class="kpi-box kpi-danger">
+            <div class="kpi-val" id="kpiBlindGuess">0</div>
+            <div class="kpi-label">盲猜/秒选拦截</div>
+          </div>
+          <div class="kpi-box kpi-warn">
+            <div class="kpi-val" id="kpiDraftStrokes">0 笔</div>
+            <div class="kpi-label">草稿动笔总笔画</div>
+          </div>
+          <div class="kpi-box kpi-ok">
+            <div class="kpi-val" id="kpiVariantVerified">1</div>
+            <div class="kpi-label">变式/测试真掌握</div>
+          </div>
+        </div>
+        <div class="telemetry-stream" id="telemetryStream"></div>
+      </div>
+
+      <!-- 四、BKT知识热力图 + 五维错因 + 艾宾浩斯 -->
+      <div class="dual-analytics-grid">
+        <div class="card bkt-card">
+          <div class="card-title">🧠 四、 BKT 微颗粒考点掌握热力图</div>
+          <div class="bkt-legend">
+            <span><i class="lg-dot lg-red"></i>&lt;50% 红灯</span>
+            <span><i class="lg-dot lg-yellow"></i>50-77% 黄灯</span>
+            <span><i class="lg-dot lg-green"></i>≥78% 绿灯</span>
+          </div>
+          <div id="bktList" class="bkt-list"></div>
+          <div id="prereqTraceBox" class="prereq-trace-box"></div>
+        </div>
+
+        <div class="card error-card">
+          <div class="card-title">🎯 五、 五维错因归因矩阵（ABCD干扰项自动归因）</div>
+          <div id="errorMatrixList" class="error-matrix-list"></div>
+
+          <div class="card-title" style="margin-top: 16px;">📅 艾宾浩斯强制销账池</div>
+          <div id="ebbinghausList" class="ebbinghaus-list"></div>
+        </div>
+      </div>
+
+      <!-- 六、家长微信简报 -->
+      <div class="card briefing-card">
+        <div class="card-title">💌 六、 家长微信「情绪隔离」1 分钟简报</div>
+        <div class="briefing-content" id="parentBriefingBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 弹窗 1：拍题识图入库（零打字拍照/截图上传 + 练习册实拍样张） ==================== -->
+  <div class="modal-backdrop hidden" id="photoModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>📸 拍题识图入库（自动识别为标准 TeX 题面 + 自动生成苏格拉底 ABCD 选择题树）</h3>
+        <button class="btn-close" id="btnClosePhotoModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- 真实拍照 / 上传 / 粘贴截图区 -->
+        <div class="photo-dropzone" id="photoDropzone">
+          <input type="file" id="problemPhotoFileInput" accept="image/*" capture="environment" class="hidden" />
+          <div id="photoUploadPlaceholder">
+            <div style="font-size:32px;margin-bottom:6px;">📷</div>
+            <div style="font-weight:700;font-size:14.5px;color:#1e293b;">点击拍照 / 上传作业题照片，或直接按 <code>Cmd + V</code> 粘贴题目截图</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">系统将自动提取数学公式并拆解为 L1~L4 苏格拉底 A/B/C/D 启发选择题，学生全程无需打字！</div>
+          </div>
+          <div id="photoPreviewWrap" class="hidden">
+            <img id="uploadedProblemImg" alt="题目照片预览" class="uploaded-preview-img" />
+            <div style="font-size:12px;color:#059669;font-weight:700;margin-top:6px;">✅ 已载入题目图片，点击下方「开始 AI 识题入库」即可生成 ABCD 启发任务！</div>
+          </div>
+        </div>
+
+        <!-- 内置仿真练习册实拍样张（一键体验拍题识图） -->
+        <div style="margin-top: 14px;">
+          <div class="field-label" style="margin-bottom: 8px;">⚡ 没有现成照片？一键点击下方【练习册实拍样张】体验识图转 ABCD 苏格拉底树：</div>
+          <div class="photo-samples-grid" id="photoSamplesGrid"></div>
+        </div>
+
+        <!-- 绑定考点（支持新建考点） -->
+        <div class="form-grid-2" style="margin-top: 12px;">
+          <div class="form-group" style="margin-top:0;">
+            <label>归属 BKT 追踪考点</label>
+            <select id="photoKpSelect" class="select-input"></select>
+          </div>
+          <div class="form-group hidden" id="photoNewKpGroup" style="margin-top:0;">
+            <label>✨ 新建考点名称（同步加入右侧热力图）</label>
+            <input type="text" id="photoNewKpName" class="text-input" placeholder="如：直角三角形折叠勾股模型" />
+          </div>
+        </div>
+
+        <!-- 可选折叠：家长/教师手动微调题面（不强制打字） -->
+        <details class="advanced-details">
+          <summary>👩‍🏫 家长/教师可选微调（如需手动指定 TeX 题面或答案可展开，学生无需操作）</summary>
+          <div class="form-group">
+            <label>题面内容（支持 $...$ TeX 公式）</label>
+            <textarea id="manualStemOverride" class="draft-textarea" rows="2" placeholder="留空则直接使用上方图片 OCR 识别结果"></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>指定标准答案（选填）</label>
+              <input type="text" id="manualAnsOverride" class="text-input" placeholder="系统会自动以此答案生成 ABCD 四个迷惑选项" />
+            </div>
+            <div class="form-group">
+              <label>题目标题（选填）</label>
+              <input type="text" id="manualTitleOverride" class="text-input" placeholder="留空自动提取" />
+            </div>
+          </div>
+        </details>
+
+        <div id="photoErrorTip" class="error-tip hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnCancelPhoto">取消</button>
+        <button class="btn-primary" id="btnConfirmPhotoOcr">🚀 开始 AI 识题并生成 ABCD 伴学</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：安排限时测试组卷工作台 ==================== -->
+  <div class="modal-backdrop hidden" id="examModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>📝 安排家庭数学限时闭卷测试（手写打草稿 + ABCD 点选 · 自动封存提示）</h3>
+        <button class="btn-close" id="btnCloseExamModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>测试卷名称</label>
+            <input type="text" id="examSetupTitle" class="text-input" value="家庭数学薄弱点限时摸底测" />
+          </div>
+          <div class="form-group">
+            <label>考试限时（到时自动收卷批改）</label>
+            <select id="examSetupDuration" class="select-input">
+              <option value="5">5 分钟（随堂快测）</option>
+              <option value="10" selected>10 分钟（推荐小测）</option>
+              <option value="15">15 分钟（周度靶向测）</option>
+              <option value="30">30 分钟（单元综合测）</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row" style="background:#fffbeb;padding:8px 10px;border-radius:7px;border:1px solid #fde68a;">
+          <input type="checkbox" id="examUseVariantsCheck" />
+          <span>🔄 <strong>防背题模式</strong>：自动抽取各题的「同构变式 ABCD 选择题」组卷，检验真实迁移能力！</span>
+        </label>
+
+        <div class="row-between" style="margin: 10px 0 6px;">
+          <span class="field-label">勾选纳入本次测试的题目（含拍题识图入库题）：</span>
+          <div class="row-inline">
+            <button type="button" class="probe-chip chip-purple" id="btnExamPickWeak">🎯 智能勾选薄弱题</button>
+            <button type="button" class="probe-chip" id="btnExamPickAll">全选</button>
+            <button type="button" class="probe-chip" id="btnExamPickNone">清空</button>
+          </div>
+        </div>
+
+        <div id="examProblemPickerList" class="exam-picker-list"></div>
+        <div id="examSetupError" class="error-tip hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnCancelExamSetup">取消</button>
+        <button class="btn-top-exam" id="btnConfirmAssignExam">🚀 立即下发至孩子端开考</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：配置多模态视觉大模型 API（可选） ==================== -->
+  <div class="modal-backdrop hidden" id="llmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🤖 可选接入多模态视觉大模型 API（支持任意实拍题目与自由手写字迹 OCR）</h3>
+        <button class="btn-close" id="btnCloseLlmModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-tip">
+          💡 本原型内置了离线练习册拍题样张与高仿真手写草稿笔迹引擎，<strong>无需 API Key 即可完整体验全部功能</strong>。若填入支持视觉（Vision）的模型接口（如 <code>gemini-2.5-flash</code> / <code>qwen-vl-max</code> / <code>gpt-4o</code>），即可对任意手机实拍照片与手写字迹做实时视觉 OCR！
+        </p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="llmEnabledCheck" />
+          <span>启用多模态视觉大模型实时实拍识图</span>
+        </label>
+        <div class="form-group">
+          <label>OpenAI 兼容 Base URL</label>
+          <input type="text" id="llmBaseUrlInput" class="text-input" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" />
+        </div>
+        <div class="form-group">
+          <label>多模态 Model 名称</label>
+          <input type="text" id="llmModelInput" class="text-input" placeholder="gemini-2.5-flash / qwen-vl-max / gpt-4o" />
+        </div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="password" id="llmApiKeyInput" class="text-input" placeholder="填入你的 API Key..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnCancelLlm">取消</button>
+        <button class="btn-primary" id="btnSaveLlm">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 4：应用内离线《周末 15 分钟靶向清零卷》（适配 Android 手机预览与打印） ==================== -->
+  <div class="modal-backdrop hidden" id="paperModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>🖨️ 「数智伴学」周末 15 分钟数学靶向清零卷</h3>
+        <div class="row-inline">
+          <button class="btn-primary" id="btnPrintWeeklyPaper" style="padding:5px 12px;font-size:12px;">系统打印 / 存为 PDF</button>
+          <button class="btn-close" id="btnClosePaperModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="weeklyPaperContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 安卓手机底部原生导航栏（小屏自动激活） ==================== -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav">
+    <button type="button" class="m-nav-item active" data-mnav="student">
+      <span class="m-icon">🎓</span>
+      <span>孩子伴学</span>
+    </button>
+    <button type="button" class="m-nav-item" data-mnav="photo">
+      <span class="m-icon">📸</span>
+      <span>拍题识图</span>
+    </button>
+    <button type="button" class="m-nav-item" data-mnav="exam">
+      <span class="m-icon">📝</span>
+      <span>安排测试</span>
+    </button>
+    <button type="button" class="m-nav-item" data-mnav="parent">
+      <span class="m-icon">📊</span>
+      <span>家长管控</span>
+    </button>
+  </nav>
+
+  <script>window.FORCE_STANDALONE_ANDROID = true;</script>
+<script>
+// 「数智伴学」纯本地离线核心引擎（支持 Android APK / PWA 100% 无服务器独立运行）
+// 包含：有理数精确多项式符号验算器 + 苏格拉底 ABCD 选择题树 + BKT 知识追踪 + 限时闭卷测评 + localStorage 持久化
+
+(function (global) {
+  "use strict";
+
+  const STORAGE_KEY = "shuzhi_socratic_math_android_v1";
+
+  function nowTimeStr() {
+    const d = new Date();
+    return [d.getHours(), d.getMinutes(), d.getSeconds()]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
+  }
+
+  function nowDateTimeStr() {
+    const d = new Date();
+    const ymd = [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, "0"),
+      String(d.getDate()).padStart(2, "0"),
+    ].join("-");
+    const hm = [d.getHours(), d.getMinutes()]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
+    return `${ymd} ${hm}`;
+  }
+
+  // ==================== 1. 精确有理数与一元线性代数符号验算器 ====================
+  function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b !== 0) {
+      const t = b;
+      b = a % b;
+      a = t;
+    }
+    return a || 1;
+  }
+
+  class Frac {
+    constructor(n, d = 1) {
+      if (d === 0) throw new Error("除数不能为 0");
+      if (d < 0) {
+        n = -n;
+        d = -d;
+      }
+      const g = gcd(n, d);
+      this.n = n / g;
+      this.d = d / g;
+    }
+    add(o) {
+      return new Frac(this.n * o.d + o.n * this.d, this.d * o.d);
+    }
+    sub(o) {
+      return new Frac(this.n * o.d - o.n * this.d, this.d * o.d);
+    }
+    mul(o) {
+      return new Frac(this.n * o.n, this.d * o.d);
+    }
+    div(o) {
+      if (o.n === 0) throw new Error("除数不能为 0");
+      return new Frac(this.n * o.d, this.d * o.n);
+    }
+    neg() {
+      return new Frac(-this.n, this.d);
+    }
+    eq(o) {
+      return this.n === o.n && this.d === o.d;
+    }
+    toString() {
+      return this.d === 1 ? String(this.n) : `${this.n}/${this.d}`;
+    }
+    toTex() {
+      if (this.d === 1) return String(this.n);
+      return this.n < 0
+        ? `-\\frac{${Math.abs(this.n)}}{${this.d}}`
+        : `\\frac{${this.n}}{${this.d}}`;
+    }
+  }
+
+  // 线性多项式 a*x + b
+  class LinPoly {
+    constructor(a = new Frac(0), b = new Frac(0)) {
+      this.a = a; // x 系数
+      this.b = b; // 常数项
+    }
+    add(o) {
+      return new LinPoly(this.a.add(o.a), this.b.add(o.b));
+    }
+    sub(o) {
+      return new LinPoly(this.a.sub(o.a), this.b.sub(o.b));
+    }
+    neg() {
+      return new LinPoly(this.a.neg(), this.b.neg());
+    }
+    mul(o) {
+      if (this.a.n !== 0 && o.a.n !== 0) {
+        throw new Error("当前草稿逐行验算聚焦一元一次代数变形");
+      }
+      if (this.a.n === 0) {
+        return new LinPoly(o.a.mul(this.b), o.b.mul(this.b));
+      }
+      return new LinPoly(this.a.mul(o.b), this.b.mul(o.b));
+    }
+    div(o) {
+      if (o.a.n !== 0 || o.b.n === 0) throw new Error("分母需为非零常数");
+      return new LinPoly(this.a.div(o.b), this.b.div(o.b));
+    }
+  }
+
+  function plainToTex(expr) {
+    let s = String(expr || "").trim();
+    s = s.replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, "\\frac{$1}{$2}");
+    s = s.replace(/\(([^()]+)\)\s*\/\s*([a-zA-Z0-9]+)/g, "\\frac{$1}{$2}");
+    s = s.replace(/([a-zA-Z0-9]+)\s*\/\s*\(([^()]+)\)/g, "\\frac{$1}{$2}");
+    s = s.replace(/\b(\d+[a-zA-Z]?)\s*\/\s*(\d+)\b/g, "\\frac{$1}{$2}");
+    s = s.replace(/\^\(([^()]+)\)/g, "^{$1}");
+    s = s.replace(/\^([0-9a-zA-Z+-]+)/g, "^{$1}");
+    s = s.replace(/\*/g, "");
+    return s;
+  }
+
+  function normalizeAlgebraExpr(raw) {
+    let s = String(raw || "").trim().replace(/^\$+|\$+$/g, "");
+    while (s.includes("\\frac")) {
+      const next = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "(($1)/($2))");
+      if (next === s) break;
+      s = next;
+    }
+    s = s
+      .replace(/（/g, "(")
+      .replace(/）/g, ")")
+      .replace(/＝/g, "=")
+      .replace(/＋/g, "+")
+      .replace(/－|—|–/g, "-")
+      .replace(/×|·|\\times|\\cdot/g, "*")
+      .replace(/÷|\\div/g, "/")
+      .replace(/[Xｘ]/g, "x")
+      .replace(/\s+/g, "");
+    s = s.replace(/^(解[:：]?|第?\d+[步.、:：)]|[①②③④⑤⑥])/, "");
+    s = s.replace(/(\d)(x)/g, "$1*$2");
+    s = s.replace(/(\d)\(/g, "$1*(");
+    s = s.replace(/\)(x|\d|\()/g, ")*$1");
+    s = s.replace(/(x)\(/g, "$1*(");
+    return s;
+  }
+
+  function parseLinearExpr(exprStr) {
+    const tokens = [];
+    let i = 0;
+    while (i < exprStr.length) {
+      const ch = exprStr[i];
+      if ("+-*/()".includes(ch)) {
+        tokens.push(ch);
+        i++;
+      } else if (ch === "x") {
+        tokens.push("x");
+        i++;
+      } else if (/\d/.test(ch)) {
+        let num = "";
+        while (i < exprStr.length && /\d/.test(exprStr[i])) {
+          num += exprStr[i++];
+        }
+        tokens.push(Number(num));
+      } else {
+        throw new Error(`无法识别符号 '${ch}'`);
+      }
+    }
+
+    let pos = 0;
+    function parseAddSub() {
+      let left = parseMulDiv();
+      while (pos < tokens.length && (tokens[pos] === "+" || tokens[pos] === "-")) {
+        const op = tokens[pos++];
+        const right = parseMulDiv();
+        left = op === "+" ? left.add(right) : left.sub(right);
+      }
+      return left;
+    }
+    function parseMulDiv() {
+      let left = parseUnary();
+      while (pos < tokens.length && (tokens[pos] === "*" || tokens[pos] === "/")) {
+        const op = tokens[pos++];
+        const right = parseUnary();
+        left = op === "*" ? left.mul(right) : left.div(right);
+      }
+      return left;
+    }
+    function parseUnary() {
+      if (tokens[pos] === "+") {
+        pos++;
+        return parseUnary();
+      }
+      if (tokens[pos] === "-") {
+        pos++;
+        return parseUnary().neg();
+      }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      const tk = tokens[pos];
+      if (tk === "(") {
+        pos++;
+        const inner = parseAddSub();
+        if (tokens[pos] !== ")") throw new Error("括号未闭合");
+        pos++;
+        return inner;
+      }
+      if (tk === "x") {
+        pos++;
+        return new LinPoly(new Frac(1), new Frac(0));
+      }
+      if (typeof tk === "number") {
+        pos++;
+        return new LinPoly(new Frac(0), new Frac(tk));
+      }
+      throw new Error("表达式语法不完整");
+    }
+
+    const res = parseAddSub();
+    if (pos !== tokens.length) throw new Error("多余符号");
+    return res;
+  }
+
+  function parseEquationJS(rawEq) {
+    const norm = normalizeAlgebraExpr(rawEq);
+    const parts = norm.split("=");
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      throw new Error("缺少等号 '='");
+    }
+    const lhs = parseLinearExpr(parts[0]);
+    const rhs = parseLinearExpr(parts[1]);
+    const diff = lhs.sub(rhs);
+    const root = diff.a.n !== 0 ? diff.b.neg().div(diff.a) : null;
+    const isSolved =
+      (parts[0] === "x" && rhs.a.n === 0) || (parts[1] === "x" && lhs.a.n === 0);
+    return {
+      raw: rawEq.trim(),
+      tex: plainToTex(rawEq.trim()),
+      lhs,
+      rhs,
+      diff,
+      root,
+      isSolved,
+    };
+  }
+
+  function areEqEquivalent(e1, e2) {
+    if (e1.diff.a.n === 0 || e2.diff.a.n === 0) return false;
+    const ratio = e2.diff.a.div(e1.diff.a);
+    return ratio.n !== 0 && e2.diff.b.eq(e1.diff.b.mul(ratio));
+  }
+
+  function verifyDraftLinesJS(refEqStr, linesArr) {
+    const ref = parseEquationJS(refEqStr);
+    const stepReports = [];
+    let prev = ref;
+
+    for (let idx = 0; idx < linesArr.length; idx++) {
+      const line = linesArr[idx];
+      const lineNo = idx + 1;
+      let curr;
+      try {
+        curr = parseEquationJS(line);
+      } catch (err) {
+        return {
+          ok: false,
+          status: "syntax_error",
+          error_line: lineNo,
+          dimension: "步骤书写不规范",
+          step_reports: stepReports,
+          message: `第 ${lineNo} 行 \`${line}\` 不是完整等式（${err.message}）。`,
+        };
+      }
+
+      if (areEqEquivalent(prev, curr)) {
+        stepReports.push({ line: lineNo, raw: line, tex: curr.tex, valid: true });
+        prev = curr;
+      } else {
+        // 错因分类
+        let errType = "合并同类项或算术计算失误";
+        let dim = "运算与符号粗心";
+        let msg = `📸 **手写草稿识图排雷**：识别到**第 ${lineNo} 行** $${curr.tex}$ 与上一步不等价，请复查系数与加减！`;
+
+        const prevHasFrac =
+          prev.lhs.a.d !== 1 || prev.lhs.b.d !== 1 || prev.rhs.a.d !== 1 || prev.rhs.b.d !== 1;
+        const currAllInt =
+          curr.lhs.a.d === 1 && curr.lhs.b.d === 1 && curr.rhs.a.d === 1 && curr.rhs.b.d === 1;
+
+        const deltaX = curr.diff.a.sub(prev.diff.a);
+        const deltaC = curr.diff.b.sub(prev.diff.b);
+
+        if (prevHasFrac && currAllInt) {
+          errType = "去分母漏乘不含分母的独立常数项";
+          dim = "步骤书写不规范";
+          msg = `📸 **手写草稿识图排雷**：识别到你手写草稿的**第 ${lineNo} 行**为 $${curr.tex}$。去分母时每一项都要乘公倍数，看看那个**没有分母的常数项**是不是漏乘了？`;
+        } else if (
+          deltaX.n !== 0 &&
+          deltaC.n === 0 &&
+          (deltaX.eq(prev.rhs.a.mul(new Frac(2))) || deltaX.eq(prev.lhs.a.mul(new Frac(-2))))
+        ) {
+          errType = "移项忘变号（未知数项）";
+          dim = "运算与符号粗心";
+          msg = `📸 **手写草稿识图排雷**：识别到**第 ${lineNo} 行** $${curr.tex}$ 中，含 $x$ 的项跨过等号移项时**忘记变号**啦！`;
+        } else if (prev.raw.includes("(") && !curr.raw.includes("(")) {
+          errType = "去括号漏乘或符号未变";
+          dim = "概念公式遗忘";
+          msg = `📸 **手写草稿识图排雷**：识别到**第 ${lineNo} 行** $${curr.tex}$ 去括号有误，请检查括号外系数是否乘到了每一项！`;
+        }
+
+        stepReports.push({
+          line: lineNo,
+          raw: line,
+          tex: curr.tex,
+          valid: false,
+          error_type: errType,
+        });
+        return {
+          ok: false,
+          status: "step_error",
+          error_line: lineNo,
+          error_type: errType,
+          dimension: dim,
+          step_reports: stepReports,
+          message: msg,
+        };
+      }
+    }
+
+    return {
+      ok: true,
+      status: "solved_cleanly",
+      step_reports: stepReports,
+      message: `✅ **手写草稿识图验算全对**：共识别 ${linesArr.length} 步手写推导（末行 $${prev.tex}$），每一步均严谨等价！`,
+    };
+  }
+
+  // ==================== 2. BKT 贝叶斯知识追踪 ====================
+  function updateBktMastery(prior, isCorrect, wrongClicks = 0, isVariant = false, isExam = false) {
+    const P_T = 0.16,
+      P_S = 0.1,
+      P_G = 0.25;
+    prior = Math.max(0.05, Math.min(0.98, prior));
+    if (isCorrect) {
+      let w = 0.12;
+      if (isExam || isVariant) w = 1.0;
+      else if (wrongClicks === 0) w = 0.92;
+      else if (wrongClicks === 1) w = 0.6;
+      else if (wrongClicks === 2) w = 0.35;
+      const pFull = (prior * (1 - P_S)) / (prior * (1 - P_S) + (1 - prior) * P_G);
+      const post = prior + w * (pFull - prior);
+      const next = post + (1 - post) * (P_T * w);
+      return Math.round(Math.max(0.08, Math.min(0.99, next)) * 100) / 100;
+    } else {
+      const post = (prior * P_S) / (prior * P_S + (1 - prior) * (1 - P_G));
+      const next = isVariant || isExam ? Math.max(0.14, post * 0.85) : Math.max(0.12, post + 0.02);
+      return Math.round(Math.max(0.08, Math.min(0.99, next)) * 100) / 100;
+    }
+  }
+
+  // ==================== 3. 内置教材知识图谱与全套 ABCD 苏格拉底题库 ====================
+  const SEED_KNOWLEDGE_GRAPH = [
+    { kp_id: "arith_assumption", name: "算术假设法与抬腿模型", grade: "小学五年级", prereq_id: null, mastery: 0.78, attempts: 5 },
+    { kp_id: "alg_int_ops", name: "整式加减与去括号变号法则", grade: "初中七年级", prereq_id: null, mastery: 0.84, attempts: 9 },
+    { kp_id: "alg_linear_eq_denom", name: "一元一次方程·去分母与移项", grade: "初中七年级", prereq_id: "alg_int_ops", mastery: 0.52, attempts: 6 },
+    { kp_id: "alg_word_modeling", name: "一元一次方程实际应用建模", grade: "初中七年级", prereq_id: "alg_linear_eq_denom", mastery: 0.68, attempts: 4 },
+    { kp_id: "alg_param_linear", name: "含参方程与分式隐含限制条件", grade: "初中七年级", prereq_id: "alg_linear_eq_denom", mastery: 0.36, attempts: 3 },
+    { kp_id: "geo_triangle_ineq", name: "三角形三边关系与勾股定理", grade: "初中八年级", prereq_id: null, mastery: 0.81, attempts: 7 },
+    { kp_id: "geo_median_auxiliary", name: "全等三角形·倍长中线与折叠模型", grade: "初中八年级", prereq_id: "geo_triangle_ineq", mastery: 0.41, attempts: 4 },
+  ];
+
+  const BUILTIN_PROBLEMS = {
+    p1: {
+      id: "p1",
+      title: "高频易错：含分母一元一次方程求解",
+      grade_tag: "初中七年级 · 人教版第三章",
+      kp_id: "alg_linear_eq_denom",
+      type: "equation",
+      symbolic_eq: "(2*x - 1)/3 - 1 = (x + 2)/2",
+      stem: "解方程：$$\\frac{2x - 1}{3} - 1 = \\frac{x + 2}{2}$$",
+      answer: "14",
+      correct_option: "C",
+      final_options: [
+        { key: "A", tex: "$x = 10$" },
+        { key: "B", tex: "$x = 9$" },
+        { key: "C", tex: "$x = 14$" },
+        { key: "D", tex: "$x = -2$" },
+      ],
+      explanation_tex: "两边同乘 $6$（三项都要乘）得 $2(2x-1) - 6 = 3(x+2)$，去括号得 $4x - 8 = 3x + 6$，移项得 $x = 14$。",
+      handwriting_samples: [
+        { id: "hw_p1_err1", label: "📸 样张1：去分母漏乘 -1", ink_lines: ["2(2x - 1) - 1 = 3(x + 2)", "4x - 2 - 1 = 3x + 6", "x = 9"] },
+        { id: "hw_p1_err2", label: "📸 样张2：移项忘变号", ink_lines: ["2(2x - 1) - 6 = 3(x + 2)", "4x - 8 = 3x + 6", "4x + 3x = 6 + 8"] },
+        { id: "hw_p1_ok", label: "📸 样张3：标准满分步骤", ink_lines: ["2(2x - 1) - 6 = 3(x + 2)", "4x - 8 = 3x + 6", "x = 14"] },
+      ],
+      mcq_steps: [
+        {
+          level: 1,
+          stage: "L1 审题锚定",
+          prompt_tex: "观察方程 $\\frac{2x - 1}{3} - 1 = \\frac{x + 2}{2}$，为了一次性去掉分母 $3$ 和 $2$，下列去分母方案正确的是？",
+          options: [
+            { key: "A", tex: "两边同乘 $6$，只有左右两个分数（共 $2$ 项）需要乘 $6$", is_correct: false, error_dim: "步骤书写不规范", feedback_tex: "❌ 掉进头号易错陷阱啦！中间孤零零的常数 $-1$ 也是左边的一项，不乘 $6$ 天平就歪啦！" },
+            { key: "B", tex: "两边同乘 $6$，包括独立常数 $-1$ 在内总共 $3$ 项都要乘 $6$", is_correct: true, feedback_tex: "✅ 审题严密！左右共 $3$ 项，每一项都必须乘最小公倍数 $6$。" },
+            { key: "C", tex: "两边同乘 $5$（$3 + 2 = 5$），总共 $3$ 项都要乘", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 最小公倍数不是分母相加哦！能同时被 $3$ 和 $2$ 整除的最小正整数是 $6$。" },
+            { key: "D", tex: "直接把分母划掉，写成 $(2x - 1) - 1 = x + 2$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 分数线代表除法，不能直接擦掉分母！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 去分母加括号",
+          prompt_tex: "把方程每一项都乘以 $6$ 并约分后，哪一步写法**完全规范**？",
+          options: [
+            { key: "A", tex: "$2(2x - 1) - 1 = 3(x + 2)$", is_correct: false, error_dim: "步骤书写不规范", feedback_tex: "❌ 中间的 $-1$ 还是没乘 $6$ 哦！$-1 \\times 6 = -6$。" },
+            { key: "B", tex: "$4x - 1 - 6 = 3x + 2$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 分数线自带“隐形括号”，分子是多项式整体，约分后必须先套上括号！" },
+            { key: "C", tex: "$2(2x - 1) - 6 = 3(x + 2)$", is_correct: true, feedback_tex: "✅ 既给分子套上了括号，也没漏乘 $-6$！" },
+            { key: "D", tex: "$3(2x - 1) - 6 = 2(x + 2)$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 约分乘反啦：$6 \\div 3 = 2$，左边括号外应为 $2$！" },
+          ],
+        },
+        {
+          level: 3,
+          stage: "L3 去括号合并",
+          prompt_tex: "将 $2(2x - 1) - 6 = 3(x + 2)$ 展开括号并合并左边常数项，结果应为？",
+          options: [
+            { key: "A", tex: "$4x - 8 = 3x + 6$", is_correct: true, feedback_tex: "✅ 精准！$4x - 2 - 6 = 4x - 8$，右边 $3x + 6$！" },
+            { key: "B", tex: "$4x + 2 - 6 = 3x + 6$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 括号里是减号：$2 \\times (-1) = -2$，不是 $+2$！" },
+            { key: "C", tex: "$4x - 2 - 6 = 3x + 2$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 右边 $3(x + 2)$ 展开时 $3$ 也要乘 $+2$ 得 $+6$！" },
+            { key: "D", tex: "$2x - 8 = 3x + 6$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 左边 $2 \\times 2x = 4x$！" },
+          ],
+        },
+        {
+          level: 4,
+          stage: "L4 移项变号求解",
+          prompt_tex: "最后一步：对 $4x - 8 = 3x + 6$ 移项求解，正确得数是？",
+          options: [
+            { key: "A", tex: "$4x + 3x = 6 + 8 \\Rightarrow x = 2$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 右边的 $+3x$ 移到左边必须变号为 $-3x$！" },
+            { key: "B", tex: "$4x - 3x = 6 - 8 \\Rightarrow x = -2$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 左边的 $-8$ 移到右边必须变号为 $+8$！" },
+            { key: "C", tex: "$4x - 3x = 6 + 8 \\Rightarrow x = 14$", is_correct: true, feedback_tex: "🎉 母题完美通关！请完成下方同构变式题验真！" },
+            { key: "D", tex: "$4x - 3x = 6 + 8 \\Rightarrow x = 12$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ $6 + 8$ 口算失误啦，再算一下！" },
+          ],
+        },
+      ],
+      variant: {
+        stem: "【当场变式验真】方程 $\\frac{x + 1}{2} - 1 = \\frac{x - 1}{4}$ 的解是？",
+        options: [
+          { key: "A", tex: "$x = 1$" },
+          { key: "B", tex: "$x = -1$" },
+          { key: "C", tex: "$x = 3$（漏乘 $-1$ 易错解）" },
+          { key: "D", tex: "$x = 5$" },
+        ],
+        correct_option: "A",
+        explanation: "两边同乘 $4$ 得 $2(x + 1) - 4 = x - 1 \\Rightarrow 2x - 2 = x - 1 \\Rightarrow x = 1$（选 **A**）。",
+      },
+    },
+    p2: {
+      id: "p2",
+      title: "防超纲实测：经典鸡兔同笼（小学算术 vs 初中方程自动切换）",
+      grade_tag: "小学五年级 / 初中七年级",
+      kp_id: "arith_assumption",
+      type: "word_problem",
+      symbolic_eq: "4*x + 2*(35 - x) = 94",
+      stem: "笼子里有若干只鸡和兔。从上面数，有 $35$ 个头；从下面数，有 $94$ 只脚。请问其中**兔**有多少只？",
+      answer: "12",
+      correct_option: "B",
+      final_options: [
+        { key: "A", tex: "$10$ 只" },
+        { key: "B", tex: "$12$ 只" },
+        { key: "C", tex: "$23$ 只（鸡的只数）" },
+        { key: "D", tex: "$14$ 只" },
+      ],
+      explanation_tex: "假设 $35$ 只全是鸡共 $70$ 只脚，少算 $94 - 70 = 24$ 只脚，每只兔少算 $2$ 只脚，故兔有 $24 \\div 2 = 12$ 只（选 **B**）。",
+      handwriting_samples: [
+        { id: "hw_p2_eq", label: "📸 样张：列方程草稿（测小学超纲拦截）", ink_lines: ["4x + 2(35 - x) = 94", "2x = 24", "x = 12"] },
+      ],
+      mcq_steps_elementary: [
+        {
+          level: 1,
+          stage: "L1 方法选择（小学防超纲护栏）",
+          prompt_tex: "鸡和兔共 $35$ 个头、$94$ 只脚。在**小学算术阶段**，第一步应如何破题？",
+          options: [
+            { key: "A", tex: "【假设法】：先假设 $35$ 只全都是鸡，算出应有几只脚", is_correct: true, feedback_tex: "✅ 完全符合小学新课标算术思维！" },
+            { key: "B", tex: "直接用 $94 \\div 35$", is_correct: false, error_dim: "模型迁移卡壳", feedback_tex: "❌ 鸡兔脚数不同，不能直接平均除哦！" },
+            { key: "C", tex: "直接用 $94 \\div 4$ 求兔子", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ $94$ 只脚里还混着鸡的脚呢！" },
+            { key: "D", tex: "设兔 $x$ 只、鸡 $y$ 只，列二元一次方程组", is_correct: false, is_out_of_syllabus: true, error_dim: "模型迁移卡壳", feedback_tex: "🚧 **防超纲护栏拦截**：二元一次方程组是初中内容！当前锁定为【小学算术护栏】，请选假设法！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 计算脚数差额",
+          prompt_tex: "假设 $35$ 只全是鸡（每只 $2$ 脚），比实际的 $94$ 只脚**少了多少只**？",
+          options: [
+            { key: "A", tex: "$35 \\times 2 = 70$（只），比实际少 $94 - 70 = 24$（只）", is_correct: true, feedback_tex: "✅ 算得真准！总共少算了 $24$ 只脚。" },
+            { key: "B", tex: "$35 \\times 4 = 140$（只）", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 每只鸡是 $2$ 只脚不是 $4$ 只脚哦！" },
+            { key: "C", tex: "$35 \\times 2 = 70$，少算了 $14$ 只脚", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 再心算一遍 $94 - 70$ 是多少？" },
+            { key: "D", tex: "$94 - 35 = 59$（只）", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 脚数不能直接减头数，要先算 $35 \\times 2$！" },
+          ],
+        },
+        {
+          level: 3,
+          stage: "L3 脚数差归因求兔",
+          prompt_tex: "每把 $1$ 只兔当成鸡少算 $4 - 2 = 2$ 只脚，共少算 $24$ 只脚，那么**兔**有几只？",
+          options: [
+            { key: "A", tex: "$24 \\div (4 + 2) = 4$（只）", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 单只脚数差是 $4 - 2 = 2$，不是 $4 + 2$！" },
+            { key: "B", tex: "$24 \\div (4 - 2) = 12$（只）兔", is_correct: true, feedback_tex: "🎉 算术假设法完美通关：兔有 $12$ 只！" },
+            { key: "C", tex: "$35 - 12 = 23$（只）兔", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 假设全是鸡时，$24 \\div 2 = 12$ 直接求出的就是兔，$23$ 是鸡！" },
+            { key: "D", tex: "$24 \\div 4 = 6$（只）", is_correct: false, error_dim: "模型迁移卡壳", feedback_tex: "❌ 每只兔少算的是 $2$ 只脚，应除以 $2$！" },
+          ],
+        },
+      ],
+      mcq_steps_middle: [
+        {
+          level: 1,
+          stage: "L1 代数设元建模（初中方程护栏）",
+          prompt_tex: "设兔有 $x$ 只，共 $35$ 个头、$94$ 只脚，一元一次方程应列为？",
+          options: [
+            { key: "A", tex: "鸡 $(35 - x)$ 只，方程 $4x + 2(35 - x) = 94$", is_correct: true, feedback_tex: "✅ 代数建模一步到位！" },
+            { key: "B", tex: "方程 $2x + 4(35 - x) = 94$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 兔有 $4$ 只脚，设兔为 $x$ 应是 $4x$！" },
+            { key: "C", tex: "方程 $4x + 2(x - 35) = 94$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 鸡是 $(35 - x)$ 只，不是 $(x - 35)$！" },
+            { key: "D", tex: "$4x + 2x = 94$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 鸡兔数量不一定相等哦！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 去括号求解",
+          prompt_tex: "化简 $4x + 2(35 - x) = 94$ 解得 $x$ 为？",
+          options: [
+            { key: "A", tex: "$4x + 70 - x = 94 \\Rightarrow x = 8$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ $2(35 - x)$ 展开应为 $70 - 2x$！" },
+            { key: "B", tex: "$4x + 70 - 2x = 94 \\Rightarrow 2x = 24 \\Rightarrow x = 12$", is_correct: true, feedback_tex: "🎉 完美解出 $x = 12$！" },
+            { key: "C", tex: "$6x = 24 \\Rightarrow x = 4$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 注意括号内是 $-x$！" },
+            { key: "D", tex: "$2x = 164 \\Rightarrow x = 82$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ $+70$ 移项到右边应变为 $-70$！" },
+          ],
+        },
+      ],
+      variant: {
+        stem: "【当场变式验真】自行车（$2$ 轮）和三轮车（$3$ 轮）共 $10$ 辆，共 $26$ 个轮子，**三轮车**有几辆？",
+        options: [
+          { key: "A", tex: "$4$ 辆" },
+          { key: "B", tex: "$5$ 辆" },
+          { key: "C", tex: "$6$ 辆" },
+          { key: "D", tex: "$8$ 辆" },
+        ],
+        correct_option: "C",
+        explanation: "假设全是自行车共 $20$ 轮，少算 $6$ 轮，故三轮车有 $6 \\div (3-2) = 6$ 辆（选 **C**）。",
+      },
+    },
+    p3: {
+      id: "p3",
+      title: "几何辅助线破题：三角形中线取值范围（倍长中线）",
+      grade_tag: "初中八年级 · 全等三角形",
+      kp_id: "geo_median_auxiliary",
+      type: "geometry",
+      symbolic_eq: null,
+      stem: "在 $\\triangle ABC$ 中，已知 $AB = 8$，$AC = 6$，$AD$ 是 $BC$ 边上的中线。求中线 $AD$ 长度的取值范围。",
+      answer: "1<AD<7",
+      correct_option: "B",
+      final_options: [
+        { key: "A", tex: "$2 < AD < 14$（忘除以 $2$）" },
+        { key: "B", tex: "$1 < AD < 7$" },
+        { key: "C", tex: "$1 \\le AD \\le 7$" },
+        { key: "D", tex: "$2 < AD < 7$" },
+      ],
+      explanation_tex: "倍长 $AD$ 至 $E$ 使 $DE=AD$，证 $\\triangle ADC \\cong \\triangle EDB\\ (\\text{SAS})$ 得 $BE=AC=6$。在 $\\triangle ABE$ 中 $8-6 < 2AD < 8+6 \\Rightarrow 1 < AD < 7$（选 **B**）。",
+      handwriting_samples: [],
+      mcq_steps: [
+        {
+          level: 1,
+          stage: "L1 识模型添辅助线",
+          prompt_tex: "已知 $AB=8, AC=6$，$AD$ 是**中线**（$BD=CD$）。应添哪条辅助线把分散的边集中到一个三角形？",
+          options: [
+            { key: "A", tex: "作高线 $AE \\perp BC$", is_correct: false, error_dim: "模型迁移卡壳", feedback_tex: "❌ 无角度条件，作高无法转移边长！紧盯“中点 $D$”想全等模型！" },
+            { key: "B", tex: "【倍长中线】：延长 $AD$ 至 $E$ 使 $DE = AD$，连接 $BE$", is_correct: true, feedback_tex: "✅ 一眼命中！遇到中线求范围首选倍长中线构造全等！" },
+            { key: "C", tex: "直接套 $8 - 6 < AD < 8 + 6$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ $AB, AC, AD$ 不围成同一个三角形，不能直接套三边关系！" },
+            { key: "D", tex: "作 $\\angle BAC$ 的角平分线", is_correct: false, error_dim: "模型迁移卡壳", feedback_tex: "❌ 角平分线用不上中点条件哦！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 全等转移与范围还原",
+          prompt_tex: "证得 $\\triangle ADC \\cong \\triangle EDB\\ (\\text{SAS})$ 后 $BE = AC = 6$，在 $\\triangle ABE$ 中三边为 $8, 6, 2AD$，则 **$AD$** 范围是？",
+          options: [
+            { key: "A", tex: "$2 < AD < 14$", is_correct: false, error_dim: "步骤书写不规范", feedback_tex: "❌ $2 < 2AD < 14$ 是 $2AD$ 的范围，别忘了两边同除以 $2$！" },
+            { key: "B", tex: "$8 - 6 < 2AD < 8 + 6 \\Rightarrow 1 < AD < 7$", is_correct: true, feedback_tex: "🎉 满分几何推导！牢记除以 $2$ 得 $1 < AD < 7$！" },
+            { key: "C", tex: "$1 \\le AD \\le 7$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 三角形两边之和严格大于第三边，不能取等号！" },
+            { key: "D", tex: "$2 < AD < 7$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 左边 $2 \\div 2$ 也要除以 $2$ 变成 $1$ 哦！" },
+          ],
+        },
+      ],
+      variant: {
+        stem: "【当场变式验真】在 $\\triangle ABC$ 中，$AB = 10, AC = 4$，$AD$ 为 $BC$ 中线，则 $AD$ 的**最大整数值**是？",
+        options: [
+          { key: "A", tex: "$13$" },
+          { key: "B", tex: "$7$" },
+          { key: "C", tex: "$6$" },
+          { key: "D", tex: "$5$" },
+        ],
+        correct_option: "C",
+        explanation: "$10 - 4 < 2AD < 10 + 4 \\Rightarrow 3 < AD < 7$，最大整数为 $6$（选 **C**）。",
+      },
+    },
+    p4: {
+      id: "p4",
+      title: "审题隐含条件陷阱：含参一元一次方程定义",
+      grade_tag: "初中七年级 · 期中高频压轴",
+      kp_id: "alg_param_linear",
+      type: "concept_trap",
+      symbolic_eq: null,
+      stem: "已知 $$(a - 2)x^{|a| - 1} + 8 = 0$$ 是关于 $x$ 的一元一次方程，求方程的解 $x$ 的值。",
+      answer: "2",
+      correct_option: "D",
+      final_options: [
+        { key: "A", tex: "$x = -2$（混淆了 $a$ 与 $x$）" },
+        { key: "B", tex: "$x = \\pm 2$" },
+        { key: "C", tex: "无解" },
+        { key: "D", tex: "$x = 2$" },
+      ],
+      explanation_tex: "$|a| - 1 = 1$ 且 $a - 2 \\neq 0 \\Rightarrow a = -2$，代回得 $-4x + 8 = 0 \\Rightarrow x = 2$（选 **D**）。",
+      handwriting_samples: [],
+      mcq_steps: [
+        {
+          level: 1,
+          stage: "L1 挖掘隐含限制",
+          prompt_tex: "要使 $(a - 2)x^{|a| - 1} + 8 = 0$ 是关于 $x$ 的一元一次方程，参数 $a$ 必须满足？",
+          options: [
+            { key: "A", tex: "只需 $|a| - 1 = 1$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 如果 $a - 2 = 0$，$x$ 项就消失啦！必须加上系数不为 $0$！" },
+            { key: "B", tex: "同时满足 $|a| - 1 = 1$ 且一次项系数 $a - 2 \\neq 0$", is_correct: true, feedback_tex: "✅ 火眼金睛！牢记最高次项系数不为 $0$！" },
+            { key: "C", tex: "$|a| - 1 = 0$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 一次方程要求指数等于 $1$！" },
+            { key: "D", tex: "$a - 2 = 1$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 系数只要不等于 $0$ 即可，指数才必须等于 $1$！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 代回求方程的解",
+          prompt_tex: "筛出 $a = -2$ 并代回原方程，求得 **$x$** 的值为？",
+          options: [
+            { key: "A", tex: "$a = -2$，所以选 $-2$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 题目问的是解 $x$，不是参数 $a$！" },
+            { key: "B", tex: "$-4x + 8 = 0 \\Rightarrow x = -2$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ $-4x = -8$ 两边除以 $-4$ 负负得正哦！" },
+            { key: "C", tex: "取 $a = 2$ 无解", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ $a = 2$ 已被排除！" },
+            { key: "D", tex: "$-4x + 8 = 0 \\Rightarrow x = 2$", is_correct: true, feedback_tex: "🎉 完美避开所有陷阱解出 $x = 2$！" },
+          ],
+        },
+      ],
+      variant: {
+        stem: "【当场变式验真】若 $(m - 3)x^{|m| - 2} - 6 = 0$ 是关于 $x$ 的一元一次方程，则 $x$ 为？",
+        options: [
+          { key: "A", tex: "$x = -3$" },
+          { key: "B", tex: "$x = -1$" },
+          { key: "C", tex: "$x = 1$" },
+          { key: "D", tex: "$x = \\pm 1$" },
+        ],
+        correct_option: "B",
+        explanation: "$m = -3 \\Rightarrow -6x - 6 = 0 \\Rightarrow x = -1$（选 **B**）。",
+      },
+    },
+  };
+
+  const PHOTO_SAMPLES = {
+    photo_pythagoras: {
+      title: "拍题识图：直角三角形折叠勾股求边长",
+      type: "geometry",
+      grade_tag: "八年级勾股定理 · 练习册实拍",
+      kp_id: "geo_median_auxiliary",
+      stem: "如图，在 $\\text{Rt}\\triangle ABC$ 中，$\\angle C = 90^\\circ$，$AC = 6$，$BC = 8$。将 $\\triangle ABC$ 沿 $AD$ 折叠使点 $C$ 落在斜边 $AB$ 上的点 $E$ 处，求 $CD$ 的长。",
+      answer: "3",
+      correct_option: "B",
+      final_options: [
+        { key: "A", tex: "$CD = 2$" },
+        { key: "B", tex: "$CD = 3$" },
+        { key: "C", tex: "$CD = 4$" },
+        { key: "D", tex: "$CD = 5$" },
+      ],
+      explanation_tex: "$AB = 10, AE = AC = 6 \\Rightarrow BE = 4$。设 $CD = DE = x$，在 $\\text{Rt}\\triangle BDE$ 中 $x^2 + 4^2 = (8 - x)^2 \\Rightarrow x = 3$（选 **B**）。",
+      mcq_steps: [
+        {
+          level: 1,
+          stage: "L1 勾股求斜边与折叠转移",
+          prompt_tex: "由两直角边 $AC=6, BC=8$ 及沿 $AD$ 折叠对称，可直接得出？",
+          options: [
+            { key: "A", tex: "斜边 $AB = 10$，折叠后 $AE = AC = 6$，剩余 $BE = 4$", is_correct: true, feedback_tex: "✅ 勾股数 $6,8,10$ 秒出斜边，折叠转移得 $BE=4$！" },
+            { key: "B", tex: "斜边 $AB = 6 + 8 = 14$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 斜边要用勾股定理 $\\sqrt{6^2+8^2}=10$！" },
+            { key: "C", tex: "$E$ 是 $AB$ 中点，故 $BE = 5$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ $AE=6 \\neq 5$，点 $E$ 不是中点哦！" },
+            { key: "D", tex: "$BE = BC = 8$", is_correct: false, error_dim: "模型迁移卡壳", feedback_tex: "❌ 折叠的是 $\\triangle ACD$，故 $AE=AC=6$！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 小直角三角形勾股方程",
+          prompt_tex: "设 $CD = DE = x$，则 $BD = 8 - x$。在 $\\text{Rt}\\triangle BDE$ 中列方程求 $x$ 正确的是？",
+          options: [
+            { key: "A", tex: "$x^2 + (8 - x)^2 = 4^2$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ $\\angle DEB = 90^\\circ$ 对面的 $BD = 8-x$ 才是斜边！" },
+            { key: "B", tex: "$x^2 + 4^2 = (8 - x)^2 \\Rightarrow x = 3$", is_correct: true, feedback_tex: "🎉 折叠勾股方程完美解出 $CD = 3$！" },
+            { key: "C", tex: "$x^2 + 16 = 64 - x^2$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ $(8-x)^2 = 64 - 16x + x^2$，别漏了中间项 $-16x$！" },
+            { key: "D", tex: "$x + 4 = 8 - x \\Rightarrow x = 2$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 勾股定理是平方和相等！" },
+          ],
+        },
+      ],
+      variant: {
+        stem: "【当场变式验真】$\\text{Rt}\\triangle ABC$ 中 $\\angle C=90^\\circ, AC=3, BC=4$，沿 $AD$ 折叠使 $C$ 落在 $AB$ 上的 $E$ 处，则 $CD$ 长为？",
+        options: [
+          { key: "A", tex: "$1$" },
+          { key: "B", tex: "$\\frac{3}{2}$" },
+          { key: "C", tex: "$2$" },
+          { key: "D", tex: "$\\frac{5}{2}$" },
+        ],
+        correct_option: "B",
+        explanation: "$AB=5, BE=2$，$x^2 + 2^2 = (4-x)^2 \\Rightarrow x = \\frac{3}{2}$（选 **B**）。",
+      },
+    },
+    photo_frac_zero: {
+      title: "拍题识图：分式值为零的分母隐含陷阱",
+      type: "concept_trap",
+      grade_tag: "八年级分式 · 错题本拍照",
+      kp_id: "alg_param_linear",
+      stem: "若分式 $$\\frac{|x| - 3}{x - 3}$$ 的值为 $0$，则 $x$ 的值为？",
+      answer: "-3",
+      correct_option: "A",
+      final_options: [
+        { key: "A", tex: "$x = -3$" },
+        { key: "B", tex: "$x = 3$" },
+        { key: "C", tex: "$x = \\pm 3$" },
+        { key: "D", tex: "$x = 0$" },
+      ],
+      explanation_tex: "由 $|x|-3=0$ 且 $x-3 \\neq 0$ 得 $x = -3$（选 **A**）。",
+      mcq_steps: [
+        {
+          level: 1,
+          stage: "L1 分式值为零双重条件",
+          prompt_tex: "分式 $\\frac{A}{B} = 0$ 必须满足的条件是？",
+          options: [
+            { key: "A", tex: "只需分子 $|x| - 3 = 0$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 分母若同时为 $0$ 则分式无意义！" },
+            { key: "B", tex: "分子 $|x| - 3 = 0$ 且分母 $x - 3 \\neq 0$", is_correct: true, feedback_tex: "✅ 双保险条件完全正确！" },
+            { key: "C", tex: "分母 $x - 3 = 0$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 分母永远不能为 $0$！" },
+            { key: "D", tex: "分子等于分母", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 分子等于分母时值为 $1$！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 排除增根",
+          prompt_tex: "过滤掉使分母为 $0$ 的值后，唯一解是？",
+          options: [
+            { key: "A", tex: "$x = -3$", is_correct: true, feedback_tex: "🎉 完美避坑解出 $x = -3$！" },
+            { key: "B", tex: "$x = \\pm 3$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ $x=3$ 会让分母为 $0$，必须舍去！" },
+            { key: "C", tex: "$x = 3$", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ $x=3$ 时分母为 $0$ 无意义！" },
+            { key: "D", tex: "无解", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ $x=-3$ 完全合法哦！" },
+          ],
+        },
+      ],
+      variant: {
+        stem: "【当场变式验真】若分式 $\\frac{x^2 - 4}{x + 2}$ 的值为 $0$，则 $x$ 为？",
+        options: [
+          { key: "A", tex: "$x = \\pm 2$" },
+          { key: "B", tex: "$x = -2$" },
+          { key: "C", tex: "$x = 2$" },
+          { key: "D", tex: "$x = 4$" },
+        ],
+        correct_option: "C",
+        explanation: "$x^2-4=0$ 且 $x+2 \\neq 0 \\Rightarrow x = 2$（选 **C**）。",
+      },
+    },
+    photo_linear_eq: {
+      title: "拍题识图：去括号与去分母综合方程",
+      type: "equation",
+      grade_tag: "七年级代数 · 作业本拍照",
+      kp_id: "alg_linear_eq_denom",
+      symbolic_eq: "(3*x + 1)/2 - 2 = (x - 1)/3",
+      stem: "解方程：$$\\frac{3x + 1}{2} - 2 = \\frac{x - 1}{3}$$",
+      answer: "1",
+      correct_option: "A",
+      final_options: [
+        { key: "A", tex: "$x = 1$" },
+        { key: "B", tex: "$x = -1$" },
+        { key: "C", tex: "$x = \\frac{5}{7}$" },
+        { key: "D", tex: "$x = 2$" },
+      ],
+      explanation_tex: "同乘 $6$ 得 $3(3x+1) - 12 = 2(x-1) \\Rightarrow 7x = 7 \\Rightarrow x = 1$（选 **A**）。",
+      mcq_steps: [
+        {
+          level: 1,
+          stage: "L1 去分母防漏乘",
+          prompt_tex: "两边同乘 $6$ 去分母后正确的是？",
+          options: [
+            { key: "A", tex: "$3(3x + 1) - 2 = 2(x - 1)$", is_correct: false, error_dim: "步骤书写不规范", feedback_tex: "❌ 常数 $-2$ 漏乘 $6$ 啦！" },
+            { key: "B", tex: "$3(3x + 1) - 12 = 2(x - 1)$", is_correct: true, feedback_tex: "✅ 三项全乘 $6$ 且套好括号！" },
+            { key: "C", tex: "$9x + 1 - 12 = 2x - 1$", is_correct: false, error_dim: "概念公式遗忘", feedback_tex: "❌ 分子没加括号漏乘了常数！" },
+            { key: "D", tex: "$2(3x + 1) - 12 = 3(x - 1)$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 约分系数乘反了！" },
+          ],
+        },
+        {
+          level: 2,
+          stage: "L2 展开移项求解",
+          prompt_tex: "展开 $3(3x + 1) - 12 = 2(x - 1)$ 解得 $x$ 为？",
+          options: [
+            { key: "A", tex: "$9x - 9 = 2x - 2 \\Rightarrow 7x = 7 \\Rightarrow x = 1$", is_correct: true, feedback_tex: "🎉 一步不差解出 $x = 1$！" },
+            { key: "B", tex: "$9x - 9 = 2x + 2$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 右边 $2(x-1) = 2x - 2$！" },
+            { key: "C", tex: "$11x = 7$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ $2x$ 移到左边要变 $-2x$！" },
+            { key: "D", tex: "$7x = -11$", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ $-9$ 移到右边变 $+9$！" },
+          ],
+        },
+      ],
+      variant: {
+        stem: "【当场变式验真】方程 $\\frac{2x - 1}{2} - 1 = \\frac{x + 1}{4}$ 的解是？",
+        options: [
+          { key: "A", tex: "$x = 1$" },
+          { key: "B", tex: "$x = \\frac{7}{3}$" },
+          { key: "C", tex: "$x = 3$" },
+          { key: "D", tex: "$x = \\frac{5}{3}$" },
+        ],
+        correct_option: "B",
+        explanation: "同乘 $4$ 得 $2(2x-1) - 4 = x + 1 \\Rightarrow 3x = 7 \\Rightarrow x = \\frac{7}{3}$（选 **B**）。",
+      },
+    },
+  };
+
+  function makeDistractors(ansStr) {
+    const clean = String(ansStr || "1").trim();
+    const num = Number(clean);
+    if (!Number.isNaN(num) && Number.isFinite(num)) {
+      const cands = [num - 2, num, -num === num ? num + 3 : -num, num + 2];
+      const keys = ["A", "B", "C", "D"];
+      return {
+        options: keys.map((k, i) => ({ key: k, tex: `$${cands[i]}$` })),
+        correct_option: "B",
+      };
+    }
+    const tex = plainToTex(clean);
+    return {
+      options: [
+        { key: "A", tex: "条件不足 / 无解" },
+        { key: "B", tex: `$${tex.replace(/</g, "\\le ")}$（边界误取等号）` },
+        { key: "C", tex: `$${tex}$` },
+        { key: "D", tex: "符号相反的变形结果" },
+      ],
+      correct_option: "C",
+    };
+  }
+
+  // ==================== 4. 本地独立状态中心（LocalTutorEngine） ====================
+  class LocalTutorEngine {
+    constructor() {
+      this._loadOrSeed();
+    }
+
+    _loadOrSeed() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && saved.knowledge_graph && saved.parent_config) {
+            Object.assign(this, saved);
+            if (!this.active_session) this.selectProblem("p1", true);
+            return;
+          }
+        }
+      } catch (e) {}
+      this.resetDemo(true);
+    }
+
+    _persist() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            llm_config: this.llm_config,
+            parent_config: this.parent_config,
+            knowledge_graph: this.knowledge_graph,
+            error_matrix: this.error_matrix,
+            ebbinghaus_queue: this.ebbinghaus_queue,
+            metrics: this.metrics,
+            custom_problems: this.custom_problems,
+            exam_history: this.exam_history,
+            active_exam: this.active_exam,
+            active_session: this.active_session,
+            telemetry_logs: this.telemetry_logs,
+          })
+        );
+      } catch (e) {}
+    }
+
+    resetDemo(keepCustom = true) {
+      this.llm_config = this.llm_config || {
+        enabled: "",
+        base_url: "https://generativelanguage.googleapis.com/v1beta/openai",
+        api_key: "",
+        model: "gemini-2.5-flash",
+      };
+      this.parent_config = {
+        grade_guardrail: "小学五年级（人教版·算术思维护栏）",
+        tutor_mode: "strict",
+        anti_rush_seconds: 4,
+        daily_limit_minutes: 45,
+      };
+      this.knowledge_graph = JSON.parse(JSON.stringify(SEED_KNOWLEDGE_GRAPH));
+      this.error_matrix = {
+        "概念公式遗忘": 2,
+        "审题漏看隐含条件": 3,
+        "模型迁移卡壳": 4,
+        "运算与符号粗心": 5,
+        "步骤书写不规范": 2,
+      };
+      this.ebbinghaus_queue = [
+        {
+          id: "eb_1",
+          title: "含参一元一次方程最高次系数不为0限制",
+          kp_name: "含参方程与分式隐含限制条件",
+          reason: "L1 误选漏看系数限制项",
+          schedule_tag: "第 1 天复练（今日必清）",
+          status: "待核销",
+          stem: "若 $(k - 4)x^{|k| - 3} + 12 = 0$ 是关于 $x$ 的一元一次方程，求 $x$ 的值。",
+          answer: "3/2",
+        },
+        {
+          id: "eb_2",
+          title: "三角形中线倍长构造 SAS 全等求范围",
+          kp_name: "全等三角形·倍长中线与折叠模型",
+          reason: "模型迁移卡壳（不会添辅助线）",
+          schedule_tag: "第 3 天复练（周末靶向卷）",
+          status: "待核销",
+          stem: "在 $\\triangle ABC$ 中，$AB = 9, AC = 5$，$AD$ 为 $BC$ 中线，求 $AD$ 范围。",
+          answer: "2 < AD < 7",
+        },
+      ];
+      this.metrics = {
+        session_focus_minutes: 18,
+        problems_attempted: 3,
+        independent_solve_count: 2,
+        blind_guess_intercept_count: 0,
+        draft_stroke_total: 0,
+        draft_ocr_count: 0,
+        variant_verified_count: 1,
+        pseudo_mastery_count: 0,
+        exams_completed_count: (keepCustom && this.exam_history ? this.exam_history.length : 0),
+      };
+      if (!keepCustom || !this.custom_problems) this.custom_problems = {};
+      if (!keepCustom || !this.exam_history) this.exam_history = [];
+      this.active_exam = null;
+      this.telemetry_logs = [];
+      this.selectProblem("p1", true);
+      this.logEvent(
+        "离线引擎就绪",
+        "info",
+        "Android 本地独立教学与学情引擎已启动",
+        "无需外部后端服务器，所有符号验算、ABCD 苏格拉底引导与学情数据均在本机独立运行。"
+      );
+      this._persist();
+    }
+
+    logEvent(category, severity, title, detail) {
+      this.telemetry_logs.unshift({
+        ts: nowTimeStr(),
+        category,
+        severity,
+        title,
+        detail,
+      });
+      this.telemetry_logs = this.telemetry_logs.slice(0, 40);
+    }
+
+    allProblems() {
+      return Object.assign({}, BUILTIN_PROBLEMS, this.custom_problems || {});
+    }
+
+    getProblem(pid) {
+      return (this.custom_problems && this.custom_problems[pid]) || BUILTIN_PROBLEMS[pid] || BUILTIN_PROBLEMS.p1;
+    }
+
+    getActiveMcqSteps(prob) {
+      if (prob.id === "p2") {
+        return this.parent_config.grade_guardrail.startsWith("小学")
+          ? prob.mcq_steps_elementary
+          : prob.mcq_steps_middle;
+      }
+      return prob.mcq_steps;
+    }
+
+    findKp(kpId) {
+      return this.knowledge_graph.find((k) => k.kp_id === kpId) || null;
+    }
+
+    pushEbbinghaus(prob, reason, scheduleTag) {
+      const kp = this.findKp(prob.kp_id);
+      if (this.ebbinghaus_queue.some((e) => e.title === prob.title)) return;
+      this.ebbinghaus_queue.unshift({
+        id: `eb_${Date.now()}`,
+        title: prob.title,
+        kp_name: kp ? kp.name : prob.grade_tag,
+        reason,
+        schedule_tag: scheduleTag,
+        status: "待核销",
+        stem: prob.variant.stem.replace(/【.*?】/g, ""),
+        answer: prob.variant.correct_option,
+      });
+    }
+
+    selectProblem(pid, silent = false) {
+      const prob = this.getProblem(pid);
+      this.active_session = {
+        problem_id: prob.id,
+        step_idx: 0,
+        step_started_at: Date.now() / 1000,
+        last_wrong_click_at: 0,
+        wrong_keys_current_step: [],
+        last_feedback: null,
+        completed_history: [],
+        total_wrong_clicks: 0,
+        draft_strokes: 0,
+        last_draft_report: null,
+        main_solved: false,
+        variant_unlocked: false,
+        variant_completed: false,
+        variant_chosen_key: null,
+        variant_passed: null,
+        variant_feedback: null,
+      };
+      if (!silent) {
+        this.logEvent("题目切换", "info", `进入题目：《${prob.title}》`, "已加载苏格拉底 ABCD 触控启发树。");
+      }
+      this._persist();
+      return prob;
+    }
+
+    async handleApi(path, method = "GET", body = {}) {
+      if (path === "/api/state") return this.exportState();
+
+      if (path === "/api/problem/select") {
+        this.selectProblem(body.problem_id || "p1");
+        return { ok: true, state: this.exportState() };
+      }
+
+      if (path === "/api/tutor/choose_option") {
+        const res = this._chooseOption(
+          body.option_key,
+          body.step_elapsed_sec,
+          Number(body.draft_strokes || 0)
+        );
+        this._persist();
+        return { ok: true, result: res, state: this.exportState() };
+      }
+
+      if (path === "/api/tutor/choose_variant") {
+        const res = this._chooseVariant(body.option_key, Number(body.draft_strokes || 0));
+        this._persist();
+        return { ok: true, result: res, state: this.exportState() };
+      }
+
+      if (path === "/api/vision/recognize_draft") {
+        const res = await this._recognizeDraft(body);
+        this._persist();
+        return { ok: true, result: res, state: this.exportState() };
+      }
+
+      if (path === "/api/vision/recognize_problem") {
+        try {
+          const prob = await this._recognizeProblem(body);
+          this._persist();
+          return { ok: true, result: { ok: true, problem: prob }, state: this.exportState() };
+        } catch (err) {
+          return { ok: false, error: err.message };
+        }
+      }
+
+      if (path === "/api/problem/delete") {
+        const pid = body.problem_id;
+        if (this.custom_problems[pid]) {
+          delete this.custom_problems[pid];
+          if (this.active_session.problem_id === pid) this.selectProblem("p1", true);
+          this._persist();
+        }
+        return { ok: true, state: this.exportState() };
+      }
+
+      if (path === "/api/exam/assign") {
+        try {
+          const ex = this._assignExam(body);
+          this._persist();
+          return { ok: true, exam: ex, state: this.exportState() };
+        } catch (err) {
+          return { ok: false, error: err.message };
+        }
+      }
+
+      if (path === "/api/exam/submit") {
+        const rep = this._submitExam(body.answers || {}, body.elapsed_sec);
+        this._persist();
+        return { ok: true, report: rep, state: this.exportState() };
+      }
+
+      if (path === "/api/exam/remediate") {
+        this.active_exam = null;
+        this.selectProblem(body.problem_id || "p1");
+        this.logEvent("错题订正", "info", "从考后错题进入苏格拉底 ABCD 启发订正", "从 L1 审题重新分步引导。");
+        this._persist();
+        return { ok: true, state: this.exportState() };
+      }
+
+      if (path === "/api/exam/exit") {
+        this.active_exam = null;
+        this._persist();
+        return { ok: true, state: this.exportState() };
+      }
+
+      if (path === "/api/parent/config") {
+        ["grade_guardrail", "tutor_mode", "anti_rush_seconds", "daily_limit_minutes"].forEach((k) => {
+          if (k in body) this.parent_config[k] = body[k];
+        });
+        if (this.active_session.problem_id === "p2" && "grade_guardrail" in body) {
+          this.selectProblem("p2", true);
+        }
+        this.logEvent(
+          "家长管控",
+          "info",
+          "已更新伴学管控规则",
+          `护栏：${this.parent_config.grade_guardrail} ｜ 防盲猜冷却：${this.parent_config.anti_rush_seconds}s`
+        );
+        this._persist();
+        return { ok: true, state: this.exportState() };
+      }
+
+      if (path === "/api/parent/verify_ebbinghaus") {
+        const it = this.ebbinghaus_queue.find((e) => e.id === body.id);
+        if (it) {
+          it.status = "已拍照核销绿灯";
+          this.logEvent("复练销账", "success", `已完成错题核销：《${it.title}》`, "靶向复练闭环完成！");
+          this._persist();
+        }
+        return { ok: true, state: this.exportState() };
+      }
+
+      if (path === "/api/settings/llm") {
+        ["enabled", "base_url", "api_key", "model"].forEach((k) => {
+          if (k in body) this.llm_config[k] = String(body[k] || "").trim();
+        });
+        this._persist();
+        return { ok: true, state: this.exportState() };
+      }
+
+      if (path === "/api/demo/reset") {
+        this.resetDemo(true);
+        return { ok: true, state: this.exportState() };
+      }
+
+      return { ok: false, error: "未知本地接口" };
+    }
+
+    _chooseOption(optionKey, clientElapsed, draftStrokes) {
+      const sess = this.active_session;
+      const prob = this.getProblem(sess.problem_id);
+      const steps = this.getActiveMcqSteps(prob);
+
+      if (draftStrokes > sess.draft_strokes) {
+        this.metrics.draft_stroke_total += draftStrokes - sess.draft_strokes;
+        sess.draft_strokes = draftStrokes;
+      }
+      if (sess.main_solved || sess.step_idx >= steps.length) return { ok: true };
+
+      const now = Date.now() / 1000;
+      const elapsed = clientElapsed != null ? Number(clientElapsed) : now - sess.step_started_at;
+      const antiRush = Number(this.parent_config.anti_rush_seconds || 0);
+      const rapidRetry = now - sess.last_wrong_click_at < 2.8 && sess.wrong_keys_current_step.length > 0;
+
+      if ((antiRush > 0 && elapsed < antiRush && sess.wrong_keys_current_step.length === 0) || rapidRetry) {
+        this.metrics.blind_guess_intercept_count += 1;
+        const waitS = rapidRetry ? 3 : Math.max(1, Math.round(antiRush - elapsed));
+        const msg = rapidRetry
+          ? "⏳ **防连蒙乱点保护**：刚点错不到 $3$ 秒就急着猜下一个选项啦！请先读懂上方红色错因提示再选！"
+          : `⏳ **防秒选盲猜保护**：新问题刚弹出不到 $${Math.floor(elapsed)}$ 秒就选啦！请先看清选项条件（还需审题 $${waitS}$ 秒）。`;
+        sess.last_feedback = { type: "guard", key: optionKey, tex: msg };
+        this.logEvent("行为风控", "warn", "拦截盲猜/秒选 ABCD 行为", "已冻结快速穷举点击，引导先审题或打草稿。");
+        return { blocked: true, message: msg };
+      }
+
+      const curStep = steps[sess.step_idx];
+      const chosen = curStep.options.find((o) => o.key === optionKey);
+      if (!chosen) return { ok: false };
+
+      if (chosen.is_correct) {
+        sess.completed_history.push({
+          level: curStep.level,
+          stage: curStep.stage,
+          chosen_key: chosen.key,
+          chosen_tex: chosen.tex,
+        });
+        sess.step_idx += 1;
+        sess.wrong_keys_current_step = [];
+        sess.step_started_at = now;
+        sess.last_wrong_click_at = 0;
+        sess.last_feedback = { type: "correct", key: chosen.key, tex: chosen.feedback_tex };
+
+        if (sess.step_idx >= steps.length) {
+          sess.main_solved = true;
+          sess.variant_unlocked = true;
+          this.metrics.problems_attempted += 1;
+          if (sess.total_wrong_clicks === 0) this.metrics.independent_solve_count += 1;
+
+          const kp = this.findKp(prob.kp_id);
+          const oldM = kp ? kp.mastery : 0.5;
+          const newM = updateBktMastery(oldM, true, sess.total_wrong_clicks, false, false);
+          if (kp) {
+            kp.mastery = newM;
+            kp.attempts += 1;
+          }
+          this.logEvent(
+            "母题通关",
+            "success",
+            `通关《${prob.title}》（错选 ${sess.total_wrong_clicks} 次）`,
+            `草稿动笔 ${sess.draft_strokes} 笔 ｜ 掌握度 ${Math.round(oldM * 100)}% → ${Math.round(newM * 100)}%。`
+          );
+        } else {
+          this.logEvent("启发推进", "info", `通过 ${curStep.stage}（选 ${chosen.key}）`, "进入下一阶苏格拉底选择题。");
+        }
+        return { correct: true };
+      } else {
+        if (!sess.wrong_keys_current_step.includes(optionKey)) {
+          sess.wrong_keys_current_step.push(optionKey);
+        }
+        sess.total_wrong_clicks += 1;
+        sess.last_wrong_click_at = now;
+        const dim = chosen.error_dim || "运算与符号粗心";
+        this.error_matrix[dim] = (this.error_matrix[dim] || 0) + 1;
+        sess.last_feedback = {
+          type: chosen.is_out_of_syllabus ? "guard" : "wrong",
+          key: optionKey,
+          error_dim: dim,
+          tex: chosen.feedback_tex,
+        };
+        this.logEvent(
+          chosen.is_out_of_syllabus ? "防超纲拦截" : "错因诊断",
+          "warn",
+          `${curStep.stage} 误选 ${optionKey} → 捕捉【${dim}】`,
+          "已弹出针对性反问并计入五维错因矩阵。"
+        );
+        if (sess.total_wrong_clicks >= 2) {
+          this.pushEbbinghaus(prob, `苏格拉底误选 ${sess.total_wrong_clicks} 次`, "第 1 天复练");
+        }
+        return { correct: false };
+      }
+    }
+
+    _chooseVariant(optionKey, draftStrokes) {
+      const sess = this.active_session;
+      const prob = this.getProblem(sess.problem_id);
+      if (!sess.variant_unlocked || sess.variant_completed) return { ok: false };
+      if (draftStrokes > sess.draft_strokes) {
+        this.metrics.draft_stroke_total += draftStrokes - sess.draft_strokes;
+        sess.draft_strokes = draftStrokes;
+      }
+      const isCorr = optionKey === prob.variant.correct_option;
+      sess.variant_completed = true;
+      sess.variant_chosen_key = optionKey;
+      sess.variant_passed = isCorr;
+
+      const kp = this.findKp(prob.kp_id);
+      const oldM = kp ? kp.mastery : 0.5;
+      const newM = updateBktMastery(oldM, isCorr, sess.total_wrong_clicks, true, false);
+      if (kp) kp.mastery = newM;
+
+      if (isCorr) {
+        this.metrics.variant_verified_count += 1;
+        sess.variant_feedback = `🏆 **变式一次选对（真掌握认证）！** ${prob.variant.explanation} 掌握度升至 **$${Math.round(newM * 100)}\\%$**！`;
+        this.logEvent("真掌握认证", "success", `变式题独立选对（${optionKey}）`, `掌握度升至 ${Math.round(newM * 100)}%。`);
+      } else {
+        this.metrics.pseudo_mastery_count += 1;
+        this.error_matrix["模型迁移卡壳"] += 1;
+        this.pushEbbinghaus(prob, `变式误选 ${optionKey}（伪掌握！）`, "第 1/3/7 天重点锁死");
+        sess.variant_feedback = `⚠️ **检出“伪掌握”预警**：你选了 **${optionKey}**，正确选项为 **${prob.variant.correct_option}**！${prob.variant.explanation}`;
+        this.logEvent("伪掌握预警", "danger", `变式选错（选 ${optionKey}，应选 ${prob.variant.correct_option}）`, "已回撤掌握度并锁入靶向复练池！");
+      }
+      return { correct: isCorr };
+    }
+
+    async _callVisionLLM(promptText, imageDataUrl) {
+      if (!this.llm_config.enabled || !this.llm_config.api_key || !imageDataUrl) return null;
+      try {
+        const url = this.llm_config.base_url.replace(/\/+$/, "") + "/chat/completions";
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${this.llm_config.api_key}`,
+          },
+          body: JSON.stringify({
+            model: this.llm_config.model || "gemini-2.5-flash",
+            messages: [
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: promptText },
+                  { type: "image_url", image_url: { url: imageDataUrl } },
+                ],
+              },
+            ],
+            temperature: 0.2,
+          }),
+        });
+        const data = await resp.json();
+        return data.choices[0].message.content.trim();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async _recognizeDraft(body) {
+      const sess = this.active_session;
+      const prob = this.getProblem(sess.problem_id);
+      const strokes = Number(body.stroke_count || 0);
+      if (strokes > sess.draft_strokes) {
+        this.metrics.draft_stroke_total += strokes - sess.draft_strokes;
+        sess.draft_strokes = strokes;
+      }
+      this.metrics.draft_ocr_count += 1;
+
+      let lines = null;
+      if (body.sample_id && prob.handwriting_samples) {
+        const sp = prob.handwriting_samples.find((s) => s.id === body.sample_id);
+        if (sp) lines = sp.ink_lines;
+      }
+      if (!lines && body.image_data_url && this.llm_config.enabled) {
+        const out = await this._callVisionLLM(
+          "识别图片中的手写数学等式，每行输出一步纯算式，不要解释。",
+          body.image_data_url
+        );
+        if (out) {
+          lines = out
+            .split("\n")
+            .map((s) => s.replace(/`/g, "").trim())
+            .filter((s) => s.includes("="));
+        }
+      }
+
+      if (lines && lines.length) {
+        if (this.parent_config.grade_guardrail.startsWith("小学") && prob.id === "p2" && lines.join("").toLowerCase().includes("x")) {
+          const rep = {
+            ok: false,
+            step_reports: [],
+            message: "🚧 **手写草稿防超纲提醒**：识图发现草稿使用了未知数方程 $x$！当前锁定为【小学算术护栏】，请改用假设法破题！",
+          };
+          sess.last_draft_report = rep;
+          this.logEvent("草稿识图", "warn", "草稿检出超纲方程", "已引导回小学算术假设法。");
+          return rep;
+        }
+        if (prob.symbolic_eq) {
+          const res = verifyDraftLinesJS(prob.symbolic_eq, lines);
+          sess.last_draft_report = res;
+          if (!res.ok && res.dimension) {
+            this.error_matrix[res.dimension] = (this.error_matrix[res.dimension] || 0) + 1;
+            this.logEvent("草稿识图", "warn", `草稿第 ${res.error_line} 行检出：${res.error_type}`, `归入【${res.dimension}】`);
+          } else {
+            this.logEvent("草稿识图", "success", "手写草稿逐行符号验算全对", "推导严谨等价！");
+          }
+          return res;
+        }
+      }
+
+      if (strokes === 0 && !body.has_uploaded_image) {
+        const rep = { ok: false, step_reports: [], message: "✍️ 画板还是空白的哦，请先用手指在方格纸上手写算式，或点击拍照上传草稿！" };
+        sess.last_draft_report = rep;
+        return rep;
+      }
+
+      const rep = {
+        ok: true,
+        step_reports: [],
+        message: `📸 **已记录手写演算（共 ${strokes} 笔）**：动笔习惯很好！请对照上方苏格拉底卡片点选你算出的 A/B/C/D 选项！`,
+      };
+      sess.last_draft_report = rep;
+      this.logEvent("草稿监测", "info", `采集到手机手写演算 ${strokes} 笔`, "动笔习惯良好。");
+      return rep;
+    }
+
+    async _recognizeProblem(body) {
+      if (body.new_kp_name && body.new_kp_name.trim()) {
+        const kpId = `custom_kp_${Date.now()}`;
+        this.knowledge_graph.push({
+          kp_id: kpId,
+          name: body.new_kp_name.trim(),
+          grade: "拍题专题",
+          prereq_id: null,
+          mastery: 0.5,
+          attempts: 0,
+        });
+        body.kp_id = kpId;
+      }
+
+      // 外部视觉大模型实时拍题 OCR
+      if (!body.photo_preset && !body.stem && body.image_data_url && this.llm_config.enabled) {
+        const rawJson = await this._callVisionLLM(
+          '识别图片中的数学题并返回纯JSON：{"title":"标题","type":"geometry","stem":"带$...$公式的题干","answer":"答案","explanation":"解析"}',
+          body.image_data_url
+        );
+        if (rawJson) {
+          try {
+            const parsed = JSON.parse(rawJson.replace(/```json|```/g, "").trim());
+            Object.assign(body, parsed);
+          } catch (e) {}
+        }
+      }
+
+      const cid = `custom_${Date.now()}`;
+      const presetKey = body.stem ? "" : body.photo_preset || "photo_pythagoras";
+      let prob;
+
+      if (presetKey && PHOTO_SAMPLES[presetKey]) {
+        const tpl = JSON.parse(JSON.stringify(PHOTO_SAMPLES[presetKey]));
+        prob = Object.assign(tpl, {
+          id: cid,
+          kp_id: body.kp_id || tpl.kp_id,
+          is_custom: true,
+        });
+      } else {
+        const stem = body.stem || "解方程：$$3(x - 2) + 1 = x + 9$$";
+        const ans = body.answer || "7";
+        const d = makeDistractors(ans);
+        prob = {
+          id: cid,
+          title: body.title || `拍题入库：${stem.replace(/\$|\\[a-zA-Z]+/g, "").slice(0, 14)}`,
+          grade_tag: "拍题识图专题",
+          kp_id: body.kp_id || "alg_linear_eq_denom",
+          type: body.type || "equation",
+          is_custom: true,
+          symbolic_eq: null,
+          stem,
+          answer: ans,
+          correct_option: d.correct_option,
+          final_options: d.options,
+          explanation_tex: body.explanation || `标准答案为 **${d.correct_option}**（$${plainToTex(ans)}$）。`,
+          handwriting_samples: [],
+          mcq_steps: [
+            {
+              level: 1,
+              stage: "L1 审题找突破口",
+              prompt_tex: "观察题目条件，第一步最规范的破题策略应选？",
+              options: [
+                { key: "A", tex: "跳过限制条件直接猜特殊值", is_correct: false, error_dim: "审题漏看隐含条件", feedback_tex: "❌ 猜特殊值容易漏掉隐含限制！" },
+                { key: "B", tex: "圈出核心等量关系与隐含条件，在下方手写板逐步列式化简", is_correct: true, feedback_tex: "✅ 审题方向完全正确！" },
+                { key: "C", tex: "移项去括号时不管正负号", is_correct: false, error_dim: "运算与符号粗心", feedback_tex: "❌ 符号必须第一步核准！" },
+                { key: "D", tex: "不打草稿直接心算蒙答案", is_correct: false, error_dim: "步骤书写不规范", feedback_tex: "❌ 请在手写画板演算后再选！" },
+              ],
+            },
+            {
+              level: 2,
+              stage: "L2 演算终局选择",
+              prompt_tex: "在手写板完成演算后，选出本题的正确结果：",
+              options: d.options.map((o) => ({
+                key: o.key,
+                tex: o.tex,
+                is_correct: o.key === d.correct_option,
+                error_dim: "运算与符号粗心",
+                feedback_tex: o.key === d.correct_option ? "🎉 演算正确！" : "❌ 再检查一下手写草稿的符号与系数！",
+              })),
+            },
+          ],
+          variant: {
+            stem: `【当场复盘验真】独立确认本题正确结果选项为？`,
+            options: d.options,
+            correct_option: d.correct_option,
+            explanation: `正确选项为 **${d.correct_option}**。`,
+          },
+        };
+      }
+
+      this.custom_problems[cid] = prob;
+      this.selectProblem(cid, true);
+      this.logEvent("拍题识图", "success", `新拍题入库：《${prob.title}》`, "已生成完整 ABCD 苏格拉底启发树。");
+      return prob;
+    }
+
+    _assignExam(body) {
+      const all = this.allProblems();
+      let ids = body.problem_ids || [];
+      if (body.strategy === "weak_targeted") {
+        const kpScore = {};
+        this.knowledge_graph.forEach((k) => (kpScore[k.kp_id] = k.mastery));
+        ids = Object.values(all)
+          .sort((a, b) => (kpScore[a.kp_id] || 0.5) - (kpScore[b.kp_id] || 0.5))
+          .slice(0, 4)
+          .map((p) => p.id);
+      } else {
+        ids = ids.filter((id) => all[id]);
+      }
+      if (!ids.length) throw new Error("请至少勾选 1 道题目");
+
+      const durMin = Number(body.duration_minutes || 10);
+      const useVar = Boolean(body.use_variants);
+      const questions = ids.map((pid, i) => {
+        const p = all[pid];
+        const kp = this.findKp(p.kp_id);
+        return {
+          index: i + 1,
+          problem_id: pid,
+          title: p.title,
+          kp_id: p.kp_id,
+          kp_name: kp ? kp.name : p.grade_tag,
+          type: p.type,
+          stem: useVar ? p.variant.stem.replace(/【.*?】/g, "") : p.stem,
+          options: useVar ? p.variant.options : p.final_options,
+          correct_option: useVar ? p.variant.correct_option : p.correct_option,
+          explanation_tex: useVar ? p.variant.explanation : p.explanation_tex,
+        };
+      });
+
+      this.active_exam = {
+        exam_id: `exam_${Date.now()}`,
+        title: body.title || "家庭数学限时闭卷摸底测",
+        duration_minutes: durMin,
+        duration_sec: durMin * 60,
+        started_at: Date.now() / 1000,
+        created_at: nowDateTimeStr(),
+        status: "in_progress",
+        questions,
+        report: null,
+      };
+      this.logEvent("安排测试", "warn", `已下发限时测：《${this.active_exam.title}》`, `共 ${questions.length} 题，苏格拉底提示已封存。`);
+      return this.active_exam;
+    }
+
+    _submitExam(answersMap, elapsedSec) {
+      const ex = this.active_exam;
+      let correctCnt = 0;
+      const exposed = [];
+      const items = ex.questions.map((q) => {
+        const sub = answersMap[String(q.index)] || {};
+        const chosen = String(sub.chosen_option || "").toUpperCase();
+        const strokes = Number(sub.strokes || 0);
+        this.metrics.draft_stroke_total += strokes;
+        const isCorr = Boolean(chosen) && chosen === q.correct_option;
+        if (isCorr) correctCnt++;
+
+        const noDraft = Boolean(chosen) && strokes === 0 && !sub.has_photo;
+        if (noDraft) this.error_matrix["步骤书写不规范"] += 1;
+
+        const kp = this.findKp(q.kp_id);
+        const oldM = kp ? kp.mastery : 0.5;
+        const newM = updateBktMastery(oldM, isCorr, 0, false, true);
+        if (kp) kp.mastery = newM;
+
+        if (!isCorr) {
+          if (!exposed.includes(q.kp_name)) exposed.push(q.kp_name);
+          this.error_matrix[q.type === "concept_trap" ? "审题漏看隐含条件" : "运算与符号粗心"] += 1;
+          const pObj = this.allProblems()[q.problem_id];
+          if (pObj) this.pushEbbinghaus(pObj, `限时测试失分`, "考后重点复练");
+        }
+
+        const cOpt = q.options.find((o) => o.key === chosen);
+        const rOpt = q.options.find((o) => o.key === q.correct_option);
+        return {
+          index: q.index,
+          problem_id: q.problem_id,
+          title: q.title,
+          kp_name: q.kp_name,
+          stem: q.stem,
+          chosen_key: chosen || "未选",
+          chosen_tex: cOpt ? cOpt.tex : "（未作答）",
+          correct_key: q.correct_option,
+          correct_tex: rOpt ? rOpt.tex : q.correct_option,
+          strokes,
+          no_draft_warn: noDraft,
+          explanation_tex: q.explanation_tex,
+          is_correct: isCorr,
+          kp_mastery_before: Math.round(oldM * 100),
+          kp_mastery_after: Math.round(newM * 100),
+        };
+      });
+
+      const total = ex.questions.length;
+      const score = Math.round((100 * correctCnt) / Math.max(1, total));
+      const rep = {
+        exam_id: ex.exam_id,
+        title: ex.title,
+        submitted_at: nowTimeStr(),
+        score,
+        total_count: total,
+        correct_count: correctCnt,
+        wrong_count: total - correctCnt,
+        used_sec: Number(elapsedSec || 60),
+        exposed_kps: exposed,
+        items,
+      };
+      ex.status = "graded";
+      ex.report = rep;
+      this.exam_history.unshift(rep);
+      this.metrics.exams_completed_count = this.exam_history.length;
+      this.logEvent("测评阅卷", score >= 80 ? "success" : "warn", `《${ex.title}》得分 ${score} 分`, `选对 ${correctCnt}/${total} 题。`);
+      return rep;
+    }
+
+    buildBriefing() {
+      const reds = this.knowledge_graph.filter((n) => n.mastery < 0.5);
+      const greens = this.knowledge_graph.filter((n) => n.mastery >= 0.78);
+      const traces = [];
+      reds.forEach((rn) => {
+        if (rn.prereq_id) {
+          const pre = this.findKp(rn.prereq_id);
+          if (pre) {
+            traces.push({
+              weak_kp: rn.name,
+              weak_mastery: Math.round(rn.mastery * 100),
+              action: `建议先回溯抽查前置考点《${pre.name}》`,
+            });
+          }
+        }
+      });
+      const topErr = Object.entries(this.error_matrix).sort((a, b) => b[1] - a[1])[0];
+      const praise =
+        this.metrics.draft_stroke_total > 4
+          ? `“今天在手机草稿画板上认真动笔演算了 ${this.metrics.draft_stroke_total} 笔，没有瞎蒙 ABCD，习惯特别棒！”`
+          : "“今天跟着苏格拉底选择题一步步拆解难点，遇到错项能看懂错因及时纠正，继续加油！”";
+
+      return {
+        focus_minutes: this.metrics.session_focus_minutes,
+        independent_rate: Math.round(
+          (100 * this.metrics.independent_solve_count) / Math.max(1, this.metrics.problems_attempted)
+        ),
+        red_count: reds.length,
+        green_count: greens.length,
+        top_error_dim: topErr[0],
+        top_error_count: topErr[1],
+        prereq_traces: traces,
+        praise_suggestion: praise,
+      };
+    }
+
+    exportState() {
+      const sess = this.active_session;
+      const prob = this.getProblem(sess.problem_id);
+      const steps = this.getActiveMcqSteps(prob);
+      const curStep = !sess.main_solved && sess.step_idx < steps.length ? steps[sess.step_idx] : null;
+      const catalog = Object.values(this.allProblems()).map((p) => ({
+        id: p.id,
+        title: p.title,
+        grade_tag: p.grade_tag,
+        kp_id: p.kp_id,
+        type: p.type,
+        stem: p.stem,
+        is_custom: Boolean(p.is_custom),
+      }));
+
+      return {
+        parent_config: this.parent_config,
+        llm_enabled: Boolean(this.llm_config.enabled && this.llm_config.api_key),
+        llm_model: this.llm_config.model,
+        llm_base_url: this.llm_config.base_url,
+        photo_presets: Object.entries(PHOTO_SAMPLES).map(([k, v]) => ({
+          key: k,
+          title: v.title,
+          grade_tag: v.grade_tag,
+          stem: v.stem,
+        })),
+        problems_catalog: catalog,
+        current_problem: {
+          id: prob.id,
+          title: prob.title,
+          grade_tag: prob.grade_tag,
+          stem: prob.stem,
+          type: prob.type,
+          is_custom: Boolean(prob.is_custom),
+          step_labels: steps.map((s) => s.stage),
+          handwriting_samples: prob.handwriting_samples || [],
+          explanation_tex: prob.explanation_tex,
+          variant: sess.variant_unlocked ? prob.variant : null,
+        },
+        session: Object.assign({}, sess, { current_step: curStep }),
+        active_exam: this.active_exam,
+        exam_history: this.exam_history,
+        knowledge_graph: this.knowledge_graph,
+        error_matrix: this.error_matrix,
+        ebbinghaus_queue: this.ebbinghaus_queue,
+        metrics: this.metrics,
+        telemetry_logs: this.telemetry_logs,
+        parent_briefing: this.buildBriefing(),
+      };
+    }
+  }
+
+  global.LocalTutorEngine = new LocalTutorEngine();
+})(window);
+
+</script>
+<script>
+// 「数智伴学」零打字触控前端控制器：全程 ABCD 苏格拉底选择题 + 方格手写草稿画板 + 拍题/草稿图片识别 + 限时考场
+
+let APP_STATE = null;
+let currentProblemId = null;
+let currentStepNumber = -1;
+let stepShownTs = Date.now();
+
+// 拍题识图弹窗状态
+let selectedPhotoPresetKey = "photo_pythagoras";
+let uploadedProblemDataUrl = "";
+
+// 考场前端状态
+let activeExamId = null;
+let currentExamQIdx = 0;
+let examLocalAnswers = {}; // { "1": { chosen_option: "B", strokes: 6, canvas_data: "", has_photo: false } }
+let examSubmitting = false;
+
+// 手写草稿画板实例
+let tutorPad = null;
+let examPad = null;
+
+// 自动检测是否运行在 Android 独立 APK (file://) / GitHub Pages / 无后端服务器环境
+let USE_STANDALONE_ENGINE =
+  window.location.protocol === "file:" ||
+  window.location.hostname.endsWith("github.io") ||
+  Boolean(window.FORCE_STANDALONE_ANDROID);
+
+async function apiGet(url) {
+  if (USE_STANDALONE_ENGINE && window.LocalTutorEngine) {
+    return window.LocalTutorEngine.handleApi(url, "GET");
+  }
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (e) {
+    // 无 Python 后端时无缝自动切换至本地离线引擎！
+    USE_STANDALONE_ENGINE = true;
+    return window.LocalTutorEngine.handleApi(url, "GET");
+  }
+}
+
+async function apiPost(url, payload = {}) {
+  if (USE_STANDALONE_ENGINE && window.LocalTutorEngine) {
+    return window.LocalTutorEngine.handleApi(url, "POST", payload);
+  }
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok && res.status >= 500) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (e) {
+    USE_STANDALONE_ENGINE = true;
+    return window.LocalTutorEngine.handleApi(url, "POST", payload);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+// ==================== KaTeX + 离线原生分式双引擎渲染 ====================
+
+function offlineTexToHtml(tex, displayMode = false) {
+  let h = escapeHtml(tex);
+  for (let i = 0; i < 4; i++) {
+    const next = h.replace(
+      /\\frac\{([^{}]+)\}\{([^{}]+)\}/g,
+      '<span class="tex-frac"><span class="num">$1</span><span class="den">$2</span></span>'
+    );
+    if (next === h) break;
+    h = next;
+  }
+  h = h
+    .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
+    .replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>")
+    .replace(/\^([0-9a-zA-Z])/g, "<sup>$1</sup>")
+    .replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>")
+    .replace(/_([0-9a-zA-Z])/g, "<sub>$1</sub>")
+    .replace(/\\triangle\b/g, "△")
+    .replace(/\\angle\b/g, "∠")
+    .replace(/\\cong\b/g, "≌")
+    .replace(/\\perp\b/g, "⊥")
+    .replace(/\\neq\b/g, "≠")
+    .replace(/\\le\b/g, "≤")
+    .replace(/\\ge\b/g, "≥")
+    .replace(/\\pm\b/g, "±")
+    .replace(/\\times\b/g, "×")
+    .replace(/\\cdot\b/g, "·")
+    .replace(/\\div\b/g, "÷")
+    .replace(/\\Rightarrow\b/g, "⇒")
+    .replace(/\\rightarrow\b/g, "→")
+    .replace(/\\circ\b/g, "°")
+    .replace(/\\%/g, "%")
+    .replace(/\\text\{([^{}]+)\}/g, "$1")
+    .replace(/\\\\/g, "<br/>");
+  return `<span class="${displayMode ? "offline-math-block" : "offline-math"}">${h}</span>`;
+}
+
+function renderSingleTex(tex, displayMode) {
+  if (window.katex && typeof window.katex.renderToString === "function") {
+    try {
+      return window.katex.renderToString(tex, {
+        displayMode,
+        throwOnError: false,
+        strict: false,
+      });
+    } catch (e) {
+      return offlineTexToHtml(tex, displayMode);
+    }
+  }
+  return offlineTexToHtml(tex, displayMode);
+}
+
+function formatMathAndMarkdown(rawText) {
+  if (!rawText) return "";
+  const placeholders = [];
+  let working = String(rawText);
+
+  working = working.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+    const token = `@@MATH_BLOCK_${placeholders.length}@@`;
+    placeholders.push(renderSingleTex(tex.trim(), true));
+    return token;
+  });
+
+  working = working.replace(/\$([^\$\n]+?)\$/g, (_, tex) => {
+    const token = `@@MATH_INLINE_${placeholders.length}@@`;
+    placeholders.push(renderSingleTex(tex.trim(), false));
+    return token;
+  });
+
+  let safe = escapeHtml(working);
+  safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+  safe = safe.replace(/\n/g, "<br/>");
+
+  placeholders.forEach((renderedHtml, idx) => {
+    safe = safe
+      .replace(`@@MATH_BLOCK_${idx}@@`, renderedHtml)
+      .replace(`@@MATH_INLINE_${idx}@@`, renderedHtml);
+  });
+  return safe;
+}
+
+window.__onKatexReady = () => {
+  if (APP_STATE) renderAll(APP_STATE);
+};
+
+// ==================== iPad 风格触控手写草稿画板组件 ====================
+
+class HandwritingPad {
+  constructor(canvasEl, onStrokeChange) {
+    this.canvas = canvasEl;
+    this.ctx = canvasEl.getContext("2d");
+    this.onStrokeChange = onStrokeChange || (() => {});
+    this.drawing = false;
+    this.color = "#1e3a8a";
+    this.lineWidth = 2.6;
+    this.isEraser = false;
+    this.strokesCount = 0;
+    this.historySnapshots = [];
+    this.activeSampleId = null;
+    this.hasUploadedImage = false;
+    this._bindEvents();
+  }
+
+  _getPos(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const scaleX = this.canvas.width / rect.width;
+    const scaleY = this.canvas.height / rect.height;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY,
+    };
+  }
+
+  _saveSnapshot() {
+    if (this.historySnapshots.length > 15) this.historySnapshots.shift();
+    this.historySnapshots.push(
+      this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height)
+    );
+  }
+
+  _bindEvents() {
+    const start = (e) => {
+      e.preventDefault();
+      this._saveSnapshot();
+      this.drawing = true;
+      this.activeSampleId = null;
+      const p = this._getPos(e);
+      this.ctx.beginPath();
+      this.ctx.moveTo(p.x, p.y);
+    };
+
+    const move = (e) => {
+      if (!this.drawing) return;
+      e.preventDefault();
+      const p = this._getPos(e);
+      this.ctx.save();
+      if (this.isEraser) {
+        this.ctx.globalCompositeOperation = "destination-out";
+        this.ctx.lineWidth = 18;
+      } else {
+        this.ctx.globalCompositeOperation = "source-over";
+        this.ctx.strokeStyle = this.color;
+        this.ctx.lineWidth = this.lineWidth;
+      }
+      this.ctx.lineCap = "round";
+      this.ctx.lineJoin = "round";
+      this.ctx.lineTo(p.x, p.y);
+      this.ctx.stroke();
+      this.ctx.restore();
+    };
+
+    const end = () => {
+      if (!this.drawing) return;
+      this.drawing = false;
+      if (!this.isEraser) {
+        this.strokesCount += 1;
+        this.onStrokeChange(this.strokesCount);
+      }
+    };
+
+    this.canvas.addEventListener("mousedown", start);
+    this.canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+
+    this.canvas.addEventListener("touchstart", start, { passive: false });
+    this.canvas.addEventListener("touchmove", move, { passive: false });
+    this.canvas.addEventListener("touchend", end);
+  }
+
+  undo() {
+    if (!this.historySnapshots.length) return;
+    const snap = this.historySnapshots.pop();
+    this.ctx.putImageData(snap, 0, 0);
+    this.strokesCount = Math.max(0, this.strokesCount - 1);
+    this.onStrokeChange(this.strokesCount);
+  }
+
+  clear() {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.strokesCount = 0;
+    this.historySnapshots = [];
+    this.activeSampleId = null;
+    this.hasUploadedImage = false;
+    this.onStrokeChange(0);
+  }
+
+  drawSimulatedHandwriting(sampleId, lines) {
+    this.clear();
+    this.activeSampleId = sampleId;
+    this.strokesCount = lines.length * 4;
+    this.ctx.save();
+    this.ctx.font = 'italic 21px "Comic Sans MS", "Bradley Hand", "KaiTi", cursive, serif';
+    this.ctx.fillStyle = "#1e3a8a";
+    lines.forEach((ln, idx) => {
+      const y = 42 + idx * 44;
+      const jitterX = 28 + (idx % 2) * 6;
+      this.ctx.save();
+      this.ctx.translate(jitterX, y);
+      this.ctx.rotate((idx % 2 === 0 ? -0.012 : 0.01));
+      this.ctx.fillText(`(${idx + 1})  ${ln}`, 0, 0);
+      this.ctx.restore();
+    });
+    this.ctx.restore();
+    this.onStrokeChange(this.strokesCount);
+  }
+
+  drawImageFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        this.clear();
+        this.hasUploadedImage = true;
+        this.strokesCount = 6;
+        const ratio = Math.min(
+          this.canvas.width / img.width,
+          this.canvas.height / img.height
+        );
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        this.ctx.drawImage(
+          img,
+          (this.canvas.width - w) / 2,
+          (this.canvas.height - h) / 2,
+          w,
+          h
+        );
+        this.onStrokeChange(this.strokesCount);
+        if (callback) callback(ev.target.result);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  toDataURL() {
+    return this.canvas.toDataURL("image/png");
+  }
+}
+
+// ==================== 计时器（ABCD 防盲猜审题保护 & 考场倒计时） ====================
+
+function getStepElapsedSec() {
+  return Math.max(0, (Date.now() - stepShownTs) / 1000);
+}
+
+function updateTimersTick() {
+  if (!APP_STATE) return;
+
+  const ex = APP_STATE.active_exam;
+  if (ex && ex.status === "in_progress") {
+    const nowSec = Date.now() / 1000;
+    const elapsedExam = Math.max(0, Math.floor(nowSec - ex.started_at));
+    const remain = Math.max(0, ex.duration_sec - elapsedExam);
+    const mm = String(Math.floor(remain / 60)).padStart(2, "0");
+    const ss = String(remain % 60).padStart(2, "0");
+    const clockEl = document.getElementById("examCountdownClock");
+    if (clockEl) clockEl.textContent = `${mm}:${ss}`;
+    document.getElementById("thinkTimerBadge").textContent = `⏱️ 考试剩余 ${mm}:${ss}`;
+    if (remain <= 0 && !examSubmitting) {
+      submitExamNow();
+    }
+    return;
+  }
+
+  const sec = Math.floor(getStepElapsedSec());
+  const antiRush = Number(APP_STATE.parent_config.anti_rush_seconds || 0);
+  const badge = document.getElementById("thinkTimerBadge");
+  if (!APP_STATE.session.main_solved && antiRush > 0 && sec < antiRush) {
+    badge.className = "think-timer cooldown";
+    badge.textContent = `⏳ 选项审题保护 ${sec}s / ${antiRush}s`;
+  } else {
+    badge.className = "think-timer";
+    badge.textContent = `⏱️ 本步思考 ${sec}s`;
+  }
+}
+
+// ==================== 核心渲染函数 ====================
+
+function renderAll(state) {
+  APP_STATE = state;
+
+  document.getElementById("llmStatusDot").className = state.llm_enabled
+    ? "dot-on"
+    : "dot-off";
+  document.getElementById("activeGuardrailBadge").textContent =
+    state.parent_config.grade_guardrail;
+
+  const examZone = document.getElementById("studentExamZone");
+  const tutorZone = document.getElementById("studentTutorZone");
+  const modeBadge = document.getElementById("studentModeBadge");
+  const lockTag = document.getElementById("studentLockTag");
+
+  if (state.active_exam) {
+    examZone.classList.remove("hidden");
+    tutorZone.classList.add("hidden");
+    if (state.active_exam.status === "in_progress") {
+      modeBadge.textContent = "📝 孩子限时闭卷考场（手写草稿 + ABCD）";
+      modeBadge.style.background = "#d97706";
+      lockTag.textContent = "🔐 考场纪律：苏格拉底引导已封存";
+    } else {
+      modeBadge.textContent = "📊 考后诊断与错题 ABCD 订正";
+      modeBadge.style.background = "#059669";
+      lockTag.textContent = "✅ 已完成自动阅卷与 BKT 同步";
+    }
+    renderStudentExamZone(state.active_exam);
+  } else {
+    examZone.classList.add("hidden");
+    tutorZone.classList.remove("hidden");
+    modeBadge.textContent = "🎓 孩子触控伴学端（零键盘输入）";
+    modeBadge.style.background = "#1d4ed8";
+    lockTag.textContent = "🛡️ ABCD 防盲猜保护已开启";
+    renderStudentTutorZone(state);
+  }
+
+  renderParentDashboard(state);
+  updateTimersTick();
+}
+
+function renderStudentTutorZone(state) {
+  const prob = state.current_problem;
+  const sess = state.session;
+
+  // 切换题目时重置画板与计时
+  if (currentProblemId !== prob.id) {
+    currentProblemId = prob.id;
+    currentStepNumber = sess.step_idx;
+    stepShownTs = Date.now();
+    if (tutorPad) tutorPad.clear();
+    document.getElementById("draftOcrResultBox").classList.add("hidden");
+  } else if (currentStepNumber !== sess.step_idx) {
+    currentStepNumber = sess.step_idx;
+    stepShownTs = Date.now();
+  }
+
+  document.getElementById("problemGradeTag").textContent = prob.grade_tag;
+  document.getElementById("problemStemText").innerHTML = formatMathAndMarkdown(
+    prob.stem
+  );
+
+  const delBtn = document.getElementById("btnDeleteCustomProb");
+  if (prob.is_custom) delBtn.classList.remove("hidden");
+  else delBtn.classList.add("hidden");
+
+  const sel = document.getElementById("problemSelect");
+  sel.innerHTML = "";
+  state.problems_catalog.forEach((p) => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = `${p.is_custom ? "📸 [拍题]" : "📚 [母题]"} ${p.title}`;
+    if (p.id === prob.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  // 动态台阶进度条
+  const ladderEl = document.getElementById("dynamicLadderSteps");
+  ladderEl.innerHTML = "";
+  (prob.step_labels || []).forEach((label, idx) => {
+    const d = document.createElement("div");
+    const cls =
+      sess.main_solved || idx < sess.step_idx
+        ? "l-step done"
+        : idx === sess.step_idx
+        ? "l-step current"
+        : "l-step";
+    d.className = cls;
+    d.textContent = sess.main_solved || idx < sess.step_idx ? `✅ ${label}` : label;
+    ladderEl.appendChild(d);
+  });
+
+  const depBadge = document.getElementById("hintDependencyBadge");
+  if (sess.total_wrong_clicks === 0) {
+    depBadge.textContent = "零错选推进中（BKT 掌握权重 100%）";
+    depBadge.style.background = "#ecfdf5";
+    depBadge.style.color = "#047857";
+  } else if (sess.total_wrong_clicks === 1) {
+    depBadge.textContent = "误选 1 次经启发纠正（掌握权重良好）";
+    depBadge.style.background = "#eff6ff";
+    depBadge.style.color = "#1d4ed8";
+  } else {
+    depBadge.textContent = `累计误选 ${sess.total_wrong_clicks} 次（已记入复练池，必做变式验真）`;
+    depBadge.style.background = "#fef2f2";
+    depBadge.style.color = "#b91c1c";
+  }
+
+  // 已完成台阶历史轨迹
+  const trailEl = document.getElementById("completedStepsTrail");
+  trailEl.innerHTML = "";
+  (sess.completed_history || []).forEach((h) => {
+    const item = document.createElement("div");
+    item.className = "trail-item";
+    item.innerHTML = `<strong>✅ ${escapeHtml(h.stage)}（已选 ${h.chosen_key}）</strong>：${formatMathAndMarkdown(h.chosen_tex)}`;
+    trailEl.appendChild(item);
+  });
+
+  // 当前苏格拉底 A/B/C/D 选择题卡片
+  const stepContainer = document.getElementById("activeStepContainer");
+  if (!sess.main_solved && sess.current_step) {
+    stepContainer.classList.remove("hidden");
+    const st = sess.current_step;
+    document.getElementById("curStagePill").textContent = `🧭 ${st.stage}`;
+    document.getElementById("curPromptTex").innerHTML = formatMathAndMarkdown(
+      st.prompt_tex
+    );
+
+    const grid = document.getElementById("socraticOptionsGrid");
+    grid.innerHTML = "";
+    const wrongSet = new Set(sess.wrong_keys_current_step || []);
+    st.options.forEach((opt) => {
+      const isWrong = wrongSet.has(opt.key);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `mcq-opt-btn ${isWrong ? "opt-wrong" : ""}`;
+      btn.disabled = isWrong;
+      btn.innerHTML = `
+        <span class="opt-letter">${opt.key}</span>
+        <span class="opt-tex-body">${formatMathAndMarkdown(opt.tex)}</span>
+      `;
+      btn.onclick = async () => {
+        const strokes = tutorPad ? tutorPad.strokesCount : 0;
+        const res = await apiPost("/api/tutor/choose_option", {
+          option_key: opt.key,
+          step_elapsed_sec: getStepElapsedSec(),
+          draft_strokes: strokes,
+        });
+        if (res.state) renderAll(res.state);
+      };
+      grid.appendChild(btn);
+    });
+  } else {
+    stepContainer.classList.add("hidden");
+  }
+
+  // 诊断反馈横幅
+  const fbEl = document.getElementById("socraticFeedbackBanner");
+  if (sess.main_solved) {
+    fbEl.className = "feedback-banner fb-correct";
+    fbEl.classList.remove("hidden");
+    fbEl.innerHTML = `🎉 <strong>母题苏格拉底台阶全部通关！</strong><br/>完整解析小结：${formatMathAndMarkdown(prob.explanation_tex)}`;
+  } else if (sess.last_feedback) {
+    const fb = sess.last_feedback;
+    const cls =
+      fb.type === "guard"
+        ? "fb-guard"
+        : fb.type === "wrong"
+        ? "fb-wrong"
+        : "fb-correct";
+    fbEl.className = `feedback-banner ${cls}`;
+    fbEl.classList.remove("hidden");
+    const dimTag = fb.error_dim
+      ? ` <span style="font-weight:800;">[精准定位错因：${escapeHtml(fb.error_dim)}]</span>`
+      : "";
+    fbEl.innerHTML = formatMathAndMarkdown(fb.tex) + dimTag;
+  } else {
+    fbEl.classList.add("hidden");
+  }
+
+  // 同构变式 A/B/C/D 验真区
+  const vBox = document.getElementById("variantBox");
+  if (sess.variant_unlocked && prob.variant) {
+    vBox.classList.remove("hidden");
+    document.getElementById("variantStemText").innerHTML = formatMathAndMarkdown(
+      prob.variant.stem
+    );
+    const vGrid = document.getElementById("variantOptionsGrid");
+    vGrid.innerHTML = "";
+    prob.variant.options.forEach((opt) => {
+      let extraCls = "";
+      if (sess.variant_completed) {
+        if (opt.key === prob.variant.correct_option) extraCls = "opt-correct";
+        else if (opt.key === sess.variant_chosen_key) extraCls = "opt-wrong";
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `mcq-opt-btn ${extraCls}`;
+      btn.disabled = sess.variant_completed;
+      btn.innerHTML = `
+        <span class="opt-letter">${opt.key}</span>
+        <span class="opt-tex-body">${formatMathAndMarkdown(opt.tex)}</span>
+      `;
+      btn.onclick = async () => {
+        const res = await apiPost("/api/tutor/choose_variant", {
+          option_key: opt.key,
+          draft_strokes: tutorPad ? tutorPad.strokesCount : 0,
+        });
+        if (res.state) renderAll(res.state);
+      };
+      vGrid.appendChild(btn);
+    });
+
+    const vBadge = document.getElementById("variantStatusBadge");
+    const vFb = document.getElementById("variantFeedbackBanner");
+    if (!sess.variant_completed) {
+      vBadge.textContent = "请点选 A/B/C/D";
+      vBadge.style.background = "#d97706";
+      vFb.classList.add("hidden");
+    } else {
+      vBadge.textContent = sess.variant_passed ? "🏆 真掌握已认证" : "⚠️ 伪掌握已锁入复练池";
+      vBadge.style.background = sess.variant_passed ? "#059669" : "#dc2626";
+      vFb.className = `feedback-banner ${sess.variant_passed ? "fb-correct" : "fb-wrong"}`;
+      vFb.classList.remove("hidden");
+      vFb.innerHTML = formatMathAndMarkdown(sess.variant_feedback || "");
+    }
+  } else {
+    vBox.classList.add("hidden");
+  }
+
+  // 仿真手写草稿样张按钮 & 草稿 OCR 结果区
+  const hwBtns = document.getElementById("handwritingSampleBtns");
+  hwBtns.innerHTML = "";
+  (prob.handwriting_samples || []).forEach((sp) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "probe-chip";
+    b.textContent = sp.label;
+    b.onclick = async () => {
+      if (tutorPad) {
+        tutorPad.drawSimulatedHandwriting(sp.id, sp.ink_lines);
+      }
+      const res = await apiPost("/api/vision/recognize_draft", {
+        sample_id: sp.id,
+        stroke_count: sp.ink_lines.length * 4,
+      });
+      if (res.state) renderAll(res.state);
+    };
+    hwBtns.appendChild(b);
+  });
+
+  const ocrBox = document.getElementById("draftOcrResultBox");
+  const dRep = sess.last_draft_report;
+  if (dRep) {
+    ocrBox.classList.remove("hidden");
+    let badgesHtml = "";
+    if (dRep.step_reports && dRep.step_reports.length) {
+      badgesHtml =
+        `<div class="draft-step-badges" style="margin-bottom:6px;">` +
+        dRep.step_reports
+          .map((sr) =>
+            sr.valid
+              ? `<span class="step-badge step-ok">${formatMathAndMarkdown(`✅ 第${sr.line}行：$${sr.tex}$`)}</span>`
+              : `<span class="step-badge step-err">${formatMathAndMarkdown(`❌ 第${sr.line}行（$${sr.tex}$）：${sr.error_type}`)}</span>`
+          )
+          .join("") +
+        `</div>`;
+    }
+    ocrBox.innerHTML = badgesHtml + `<div>${formatMathAndMarkdown(dRep.message)}</div>`;
+  } else {
+    ocrBox.classList.add("hidden");
+  }
+}
+
+// ==================== 孩子端考场（手写画板 + ABCD 选择题）渲染 ====================
+
+function saveCurrentExamCanvasState() {
+  if (!APP_STATE || !APP_STATE.active_exam || APP_STATE.active_exam.status !== "in_progress") return;
+  const q = APP_STATE.active_exam.questions[currentExamQIdx];
+  if (!q || !examPad) return;
+  const key = String(q.index);
+  const prev = examLocalAnswers[key] || {};
+  examLocalAnswers[key] = {
+    chosen_option: prev.chosen_option || "",
+    strokes: Math.max(prev.strokes || 0, examPad.strokesCount),
+    has_photo: prev.has_photo || examPad.hasUploadedImage,
+    canvas_data: examPad.strokesCount > 0 || examPad.hasUploadedImage ? examPad.toDataURL() : "",
+  };
+}
+
+function restoreExamCanvasForQuestion(qIndex) {
+  if (!examPad) return;
+  const saved = examLocalAnswers[String(qIndex)] || {};
+  examPad.clear();
+  examPad.strokesCount = saved.strokes || 0;
+  examPad.hasUploadedImage = Boolean(saved.has_photo);
+  document.getElementById("examStrokeBadge").textContent = `已写 ${examPad.strokesCount} 笔`;
+  if (saved.canvas_data) {
+    const img = new Image();
+    img.onload = () => {
+      examPad.ctx.drawImage(img, 0, 0);
+    };
+    img.src = saved.canvas_data;
+  }
+}
+
+function renderStudentExamZone(exam) {
+  const inProgCard = document.getElementById("examInProgressCard");
+  const reportCard = document.getElementById("examReportCard");
+
+  if (exam.exam_id !== activeExamId) {
+    activeExamId = exam.exam_id;
+    currentExamQIdx = 0;
+    examLocalAnswers = {};
+    examSubmitting = false;
+    if (examPad) examPad.clear();
+  }
+
+  if (exam.status === "in_progress") {
+    inProgCard.classList.remove("hidden");
+    reportCard.classList.add("hidden");
+    document.getElementById("examActiveTitle").textContent = exam.title;
+
+    const total = exam.questions.length;
+    if (currentExamQIdx >= total) currentExamQIdx = 0;
+    const q = exam.questions[currentExamQIdx];
+
+    const nav = document.getElementById("examQuestionNav");
+    nav.innerHTML = "";
+    exam.questions.forEach((item, idx) => {
+      const saved = examLocalAnswers[String(item.index)] || {};
+      const chosen = saved.chosen_option || "";
+      const btn = document.createElement("button");
+      btn.className = `q-nav-pill ${idx === currentExamQIdx ? "active" : chosen ? "answered" : ""}`;
+      btn.textContent = chosen ? `第 ${item.index} 题 (${chosen})` : `第 ${item.index} 题`;
+      btn.onclick = () => {
+        saveCurrentExamCanvasState();
+        currentExamQIdx = idx;
+        renderStudentExamZone(exam);
+        restoreExamCanvasForQuestion(exam.questions[idx].index);
+      };
+      nav.appendChild(btn);
+    });
+
+    document.getElementById("examQIndexLabel").textContent = `第 ${q.index} / ${total} 题 · ${q.title}`;
+    document.getElementById("examQKpLabel").textContent = `考点：${q.kp_name}`;
+    document.getElementById("examQStemBox").innerHTML = formatMathAndMarkdown(q.stem);
+
+    const curSaved = examLocalAnswers[String(q.index)] || {};
+    const optGrid = document.getElementById("examOptionsGrid");
+    optGrid.innerHTML = "";
+    q.options.forEach((opt) => {
+      const isSel = curSaved.chosen_option === opt.key;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `mcq-opt-btn ${isSel ? "opt-selected" : ""}`;
+      btn.innerHTML = `
+        <span class="opt-letter">${opt.key}</span>
+        <span class="opt-tex-body">${formatMathAndMarkdown(opt.tex)}</span>
+      `;
+      btn.onclick = () => {
+        saveCurrentExamCanvasState();
+        examLocalAnswers[String(q.index)] = Object.assign(
+          examLocalAnswers[String(q.index)] || {},
+          { chosen_option: opt.key }
+        );
+        renderStudentExamZone(exam);
+      };
+      optGrid.appendChild(btn);
+    });
+
+    document.getElementById("btnExamPrev").disabled = currentExamQIdx === 0;
+    document.getElementById("btnExamNext").disabled = currentExamQIdx >= total - 1;
+  } else {
+    inProgCard.classList.add("hidden");
+    reportCard.classList.remove("hidden");
+    const rep = exam.report;
+    const scoreColor = rep.score >= 80 ? "#059669" : rep.score >= 60 ? "#d97706" : "#dc2626";
+    document.getElementById("examReportHero").innerHTML = `
+      <div>
+        <div style="font-size:12px;color:#475569;font-weight:700;">📊 限时闭卷测评成绩单 · ${escapeHtml(rep.title)}</div>
+        <div style="font-size:14px;margin-top:4px;">
+          共 <strong>${rep.total_count}</strong> 题，选对 <strong style="color:#059669">${rep.correct_count}</strong> 题，失分 <strong style="color:#dc2626">${rep.wrong_count}</strong> 题 ｜ 用时 <strong>${rep.used_sec} 秒</strong>
+        </div>
+        <div style="font-size:12px;color:#64748b;margin-top:3px;">
+          ${
+            rep.exposed_kps.length
+              ? `⚠️ 暴露薄弱考点：${escapeHtml(rep.exposed_kps.join("、"))}`
+              : "🏆 全部考点独立通关，BKT 掌握度已点亮绿灯！"
+          }
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="report-score-big" style="color:${scoreColor}">${rep.score} 分</div>
+        <div style="font-size:11px;color:#64748b">闭卷真实摸底分</div>
+      </div>
+    `;
+
+    const listEl = document.getElementById("examReportItems");
+    listEl.innerHTML = "";
+    rep.items.forEach((it) => {
+      const div = document.createElement("div");
+      div.className = `rep-item ${it.is_correct ? "" : "rep-wrong"}`;
+      div.innerHTML = `
+        <div class="row-between">
+          <strong>第 ${it.index} 题 · ${escapeHtml(it.title)} <small style="color:#64748b">(${escapeHtml(it.kp_name)}：${it.kp_mastery_before}% → ${it.kp_mastery_after}%)</small></strong>
+          <span style="font-weight:800;color:${it.is_correct ? "#059669" : "#dc2626"}">
+            ${it.is_correct ? "✅ 选对" : "❌ 选错待订正"}
+          </span>
+        </div>
+        <div style="margin:6px 0;padding:6px 10px;background:#f8fafc;border-radius:6px;">${formatMathAndMarkdown(it.stem)}</div>
+        <div class="row-between" style="font-size:12.5px;">
+          <span>你的选择：<strong>${escapeHtml(it.chosen_key)}</strong> (${formatMathAndMarkdown(it.chosen_tex)}) ｜ 草稿动笔 ${it.strokes} 笔 ${
+            it.no_draft_warn
+              ? '<strong style="color:#d97706">（⚠️ 零草稿心算/盲选风险）</strong>'
+              : ""
+          }</span>
+          <span>正确选项：<strong style="color:#059669">${it.correct_key}</strong> (${formatMathAndMarkdown(it.correct_tex)})</span>
+        </div>
+        <div style="margin-top:5px;font-size:12.5px;color:#334155;">
+          <strong>解析：</strong>${formatMathAndMarkdown(it.explanation_tex)}
+        </div>
+        ${
+          it.is_correct
+            ? ""
+            : `<div style="margin-top:8px;text-align:right;">
+                 <button class="btn-accent btn-remediate" data-pid="${it.problem_id}" style="padding:5px 12px;font-size:12px;">
+                   🤖 用苏格拉底 ABCD 启发订正此错题
+                 </button>
+               </div>`
+        }
+      `;
+      listEl.appendChild(div);
+    });
+
+    listEl.querySelectorAll(".btn-remediate").forEach((btn) => {
+      btn.onclick = async () => {
+        const res = await apiPost("/api/exam/remediate", {
+          problem_id: btn.dataset.pid,
+        });
+        if (res.state) renderAll(res.state);
+      };
+    });
+  }
+}
+
+async function submitExamNow() {
+  if (!APP_STATE || !APP_STATE.active_exam || examSubmitting) return;
+  examSubmitting = true;
+  saveCurrentExamCanvasState();
+  const cleanPayload = {};
+  Object.entries(examLocalAnswers).forEach(([k, v]) => {
+    cleanPayload[k] = {
+      chosen_option: v.chosen_option || "",
+      strokes: v.strokes || 0,
+      has_photo: Boolean(v.has_photo),
+    };
+  });
+  const usedSec = Math.max(
+    1,
+    Math.floor(Date.now() / 1000 - APP_STATE.active_exam.started_at)
+  );
+  const res = await apiPost("/api/exam/submit", {
+    answers: cleanPayload,
+    elapsed_sec: usedSec,
+  });
+  examSubmitting = false;
+  if (res.state) renderAll(res.state);
+}
+
+// ==================== 家长端全域学情渲染 ====================
+
+function renderParentDashboard(state) {
+  document.getElementById("ctrlGradeGuardrail").value =
+    state.parent_config.grade_guardrail;
+  document.getElementById("ctrlTutorMode").value =
+    state.parent_config.tutor_mode;
+  document.getElementById("ctrlAntiRush").value = String(
+    state.parent_config.anti_rush_seconds
+  );
+
+  const examBox = document.getElementById("parentExamStatusBox");
+  let examHtml = "";
+  if (state.active_exam && state.active_exam.status === "in_progress") {
+    examHtml += `
+      <div class="hist-row" style="background:#fffbeb;border-color:#fcd34d;">
+        <span>⏳ <strong>正在闭卷考试中</strong>：《${escapeHtml(state.active_exam.title)}》（共 ${state.active_exam.questions.length} 题 · 限时 ${state.active_exam.duration_minutes}m）</span>
+        <button class="btn-mini-danger" id="btnParentCancelExam">终止测试</button>
+      </div>
+    `;
+  }
+  if (state.exam_history && state.exam_history.length > 0) {
+    state.exam_history.slice(0, 3).forEach((h) => {
+      const c = h.score >= 80 ? "#059669" : h.score >= 60 ? "#d97706" : "#dc2626";
+      examHtml += `
+        <div class="hist-row">
+          <span>📄 <strong>${escapeHtml(h.title)}</strong> <small style="color:#64748b">(${h.submitted_at} · 用时 ${h.used_sec}s)</small></span>
+          <span>选对 ${h.correct_count}/${h.total_count} ｜ <strong style="color:${c}">${h.score} 分</strong></span>
+        </div>
+      `;
+    });
+  } else if (!state.active_exam) {
+    examHtml = `<div style="color:#64748b;font-size:12px;">暂无测试记录。点击上方「🎯 一键下发薄弱红黄灯限时测」即可向孩子端发起手写草稿 + ABCD 闭卷摸底。</div>`;
+  }
+  examBox.innerHTML = examHtml;
+  const cancelBtn = document.getElementById("btnParentCancelExam");
+  if (cancelBtn) {
+    cancelBtn.onclick = async () => {
+      const res = await apiPost("/api/exam/exit");
+      if (res.state) renderAll(res.state);
+    };
+  }
+
+  document.getElementById(
+    "kpiFocus"
+  ).textContent = `${state.metrics.session_focus_minutes}/${state.parent_config.daily_limit_minutes}m`;
+  document.getElementById("kpiBlindGuess").textContent =
+    state.metrics.blind_guess_intercept_count;
+  document.getElementById(
+    "kpiDraftStrokes"
+  ).textContent = `${state.metrics.draft_stroke_total} 笔`;
+  document.getElementById("kpiVariantVerified").textContent =
+    state.metrics.variant_verified_count + state.metrics.exams_completed_count;
+
+  const teleBox = document.getElementById("telemetryStream");
+  teleBox.innerHTML = "";
+  state.telemetry_logs.forEach((ev) => {
+    const item = document.createElement("div");
+    item.className = `tele-item sev-${ev.severity}`;
+    item.innerHTML = `
+      <div class="tele-head">
+        <span>[${escapeHtml(ev.category)}] ${escapeHtml(ev.title)}</span>
+        <span>${ev.ts}</span>
+      </div>
+      <div class="tele-detail">${escapeHtml(ev.detail)}</div>
+    `;
+    teleBox.appendChild(item);
+  });
+
+  const bktBox = document.getElementById("bktList");
+  bktBox.innerHTML = "";
+  state.knowledge_graph.forEach((node) => {
+    const pct = Math.round(node.mastery * 100);
+    const color = pct < 50 ? "#ef4444" : pct < 78 ? "#f59e0b" : "#10b981";
+    const row = document.createElement("div");
+    row.className = "bkt-row";
+    row.innerHTML = `
+      <div class="bkt-row-top">
+        <span>${escapeHtml(node.name)} <small style="color:#64748b">(${escapeHtml(node.grade)})</small></span>
+        <span style="color:${color}">${pct}%</span>
+      </div>
+      <div class="bkt-bar-bg">
+        <div class="bkt-bar-fill" style="width:${pct}%;background:${color}"></div>
+      </div>
+    `;
+    bktBox.appendChild(row);
+  });
+
+  const traceBox = document.getElementById("prereqTraceBox");
+  const traces = state.parent_briefing.prereq_traces || [];
+  if (traces.length > 0) {
+    traceBox.classList.remove("hidden");
+    traceBox.innerHTML =
+      `<strong>🔗 跨章节前置断层自动溯源：</strong><br/>` +
+      traces
+        .map(
+          (t) =>
+            `• 红灯考点《${escapeHtml(t.weak_kp)}》(${t.weak_mastery}%) → ${escapeHtml(t.action)}`
+        )
+        .join("<br/>");
+  } else {
+    traceBox.classList.add("hidden");
+  }
+
+  const errBox = document.getElementById("errorMatrixList");
+  errBox.innerHTML = "";
+  const entries = Object.entries(state.error_matrix);
+  const maxErr = Math.max(1, ...entries.map((e) => e[1]));
+  entries.forEach(([dim, cnt]) => {
+    const w = Math.round((cnt / maxErr) * 100);
+    const d = document.createElement("div");
+    d.className = "err-row";
+    d.innerHTML = `
+      <div class="err-top"><span>${escapeHtml(dim)}</span><strong>${cnt} 次</strong></div>
+      <div class="err-bar-bg"><div class="err-bar-fill" style="width:${w}%"></div></div>
+    `;
+    errBox.appendChild(d);
+  });
+
+  const ebBox = document.getElementById("ebbinghausList");
+  ebBox.innerHTML = "";
+  state.ebbinghaus_queue.forEach((item) => {
+    const done = item.status.includes("已");
+    const div = document.createElement("div");
+    div.className = "eb-item";
+    div.innerHTML = `
+      <div class="eb-title">${escapeHtml(item.title)}</div>
+      <div class="eb-sub">${escapeHtml(item.schedule_tag)} · ${escapeHtml(item.reason)}</div>
+      <div style="font-size:12px;color:#334155;margin-bottom:4px;">${formatMathAndMarkdown(item.stem)}</div>
+      <div class="row-between">
+        <span style="color:${done ? "#059669" : "#64748b"};font-weight:600">${escapeHtml(item.status)}</span>
+        ${
+          done
+            ? ""
+            : `<button class="btn-mini-verify" data-ebid="${item.id}">📷 模拟拍照核销</button>`
+        }
+      </div>
+    `;
+    ebBox.appendChild(div);
+  });
+  ebBox.querySelectorAll(".btn-mini-verify").forEach((btn) => {
+    btn.onclick = async () => {
+      const data = await apiPost("/api/parent/verify_ebbinghaus", {
+        id: btn.dataset.ebid,
+      });
+      if (data.state) renderAll(data.state);
+    };
+  });
+
+  const br = state.parent_briefing;
+  document.getElementById("parentBriefingBox").innerHTML = `
+    <div><strong>① 今日专注与动笔习惯</strong>：纯净专注 <strong>${br.focus_minutes} 分钟</strong>，一次选对独立率 <strong>${br.independent_rate}%</strong>，草稿板累计演算 <strong>${state.metrics.draft_stroke_total} 笔</strong>。</div>
+    <div><strong>② 靶向提分动作</strong>：ABCD 干扰项诊断显示首要错因为<strong>【${escapeHtml(br.top_error_dim)}】</strong>（${br.top_error_count} 次），已自动编入右上角《周末 15 分钟靶向清零卷》。</div>
+    <div style="margin-top:4px;color:#065f46"><strong>③ 今晚正向鼓励建议</strong>：${escapeHtml(br.praise_suggestion)}</div>
+  `;
+}
+
+// ==================== 拍题识图弹窗 & 组卷弹窗 ====================
+
+function openPhotoModal() {
+  if (!APP_STATE) return;
+  document.getElementById("photoErrorTip").classList.add("hidden");
+  uploadedProblemDataUrl = "";
+  document.getElementById("photoUploadPlaceholder").classList.remove("hidden");
+  document.getElementById("photoPreviewWrap").classList.add("hidden");
+  document.getElementById("manualStemOverride").value = "";
+  document.getElementById("manualAnsOverride").value = "";
+  document.getElementById("manualTitleOverride").value = "";
+
+  // 考点下拉
+  const kpSel = document.getElementById("photoKpSelect");
+  kpSel.innerHTML = "";
+  APP_STATE.knowledge_graph.forEach((k) => {
+    const opt = document.createElement("option");
+    opt.value = k.kp_id;
+    opt.textContent = `${k.name}（${k.grade}）`;
+    kpSel.appendChild(opt);
+  });
+  const newOpt = document.createElement("option");
+  newOpt.value = "__NEW_KP__";
+  newOpt.textContent = "✨ + 新建考点并加入右侧 BKT 图谱";
+  kpSel.appendChild(newOpt);
+  document.getElementById("photoNewKpGroup").classList.add("hidden");
+
+  // 渲染 3 张练习册实拍样张卡片
+  const grid = document.getElementById("photoSamplesGrid");
+  grid.innerHTML = "";
+  (APP_STATE.photo_presets || []).forEach((pr, idx) => {
+    if (idx === 0 && !selectedPhotoPresetKey) selectedPhotoPresetKey = pr.key;
+    const card = document.createElement("div");
+    card.className = `photo-sample-card ${selectedPhotoPresetKey === pr.key ? "selected" : ""}`;
+    card.innerHTML = `
+      <div class="photo-paper-tag">📸 练习册实拍样张 ${idx + 1} · ${escapeHtml(pr.grade_tag)}</div>
+      <div class="photo-paper-body">${formatMathAndMarkdown(pr.stem)}</div>
+    `;
+    card.onclick = () => {
+      selectedPhotoPresetKey = pr.key;
+      uploadedProblemDataUrl = "";
+      document.querySelectorAll(".photo-sample-card").forEach((c) => c.classList.remove("selected"));
+      card.classList.add("selected");
+    };
+    grid.appendChild(card);
+  });
+
+  document.getElementById("photoModal").classList.remove("hidden");
+}
+
+function loadUploadedProblemFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    uploadedProblemDataUrl = ev.target.result;
+    selectedPhotoPresetKey = "";
+    document.querySelectorAll(".photo-sample-card").forEach((c) => c.classList.remove("selected"));
+    document.getElementById("uploadedProblemImg").src = uploadedProblemDataUrl;
+    document.getElementById("photoUploadPlaceholder").classList.add("hidden");
+    document.getElementById("photoPreviewWrap").classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+
+function openExamSetupModal() {
+  if (!APP_STATE) return;
+  document.getElementById("examSetupError").classList.add("hidden");
+  const picker = document.getElementById("examProblemPickerList");
+  picker.innerHTML = "";
+
+  const kpMap = {};
+  APP_STATE.knowledge_graph.forEach((k) => {
+    kpMap[k.kp_id] = k;
+  });
+
+  APP_STATE.problems_catalog.forEach((p) => {
+    const kp = kpMap[p.kp_id];
+    const pct = kp ? Math.round(kp.mastery * 100) : 50;
+    const isWeak = pct < 75;
+    const label = document.createElement("label");
+    label.className = "picker-item";
+    label.innerHTML = `
+      <input type="checkbox" class="exam-prob-check" value="${p.id}" data-weak="${isWeak ? "1" : "0"}" ${isWeak || p.is_custom ? "checked" : ""} />
+      <div class="picker-main">
+        <div class="picker-title">
+          ${p.is_custom ? '<span style="color:#2563eb">[拍题]</span> ' : ""}${escapeHtml(p.title)}
+          <span class="grade-chip" style="margin-left:6px;">掌握度 ${pct}%</span>
+        </div>
+        <div class="picker-stem">${formatMathAndMarkdown(p.stem)}</div>
+      </div>
+    `;
+    picker.appendChild(label);
+  });
+
+  document.getElementById("examModal").classList.remove("hidden");
+}
+
+// ==================== DOM 初始化与事件绑定 ====================
+
+document.addEventListener("DOMContentLoaded", async () => {
+  tutorPad = new HandwritingPad(
+    document.getElementById("tutorDraftCanvas"),
+    (cnt) => {
+      document.getElementById("tutorStrokeBadge").textContent = `本题已动笔 ${cnt} 笔`;
+    }
+  );
+
+  examPad = new HandwritingPad(
+    document.getElementById("examDraftCanvas"),
+    (cnt) => {
+      document.getElementById("examStrokeBadge").textContent = `已写 ${cnt} 笔`;
+    }
+  );
+
+  const initState = await apiGet("/api/state");
+  // 安卓手机小屏默认聚焦单列“孩子伴学端”，通过底部导航栏丝滑切换
+  if (window.innerWidth <= 860) {
+    document.getElementById("workspace").className = "workspace student-only";
+  }
+  renderAll(initState);
+  setInterval(updateTimersTick, 1000);
+
+  // 安卓手机底部原生导航栏切换
+  document.querySelectorAll("#mobileBottomNav .m-nav-item").forEach((item) => {
+    item.onclick = () => {
+      const target = item.dataset.mnav;
+      if (target === "photo") {
+        openPhotoModal();
+        return;
+      }
+      if (target === "exam") {
+        openExamSetupModal();
+        return;
+      }
+      document
+        .querySelectorAll("#mobileBottomNav .m-nav-item")
+        .forEach((b) => b.classList.remove("active"));
+      item.classList.add("active");
+      const ws = document.getElementById("workspace");
+      ws.className =
+        target === "parent" ? "workspace parent-only" : "workspace student-only";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  });
+
+  // 应用内离线《周末 15 分钟靶向清零卷》预览与打印
+  const paperModal = document.getElementById("paperModal");
+  document.getElementById("btnOpenWeeklyPaper").onclick = () => {
+    if (!APP_STATE) return;
+    const weakNodes = [...APP_STATE.knowledge_graph]
+      .sort((a, b) => a.mastery - b.mastery)
+      .slice(0, 3)
+      .map((n) => `${escapeHtml(n.name)} (${Math.round(n.mastery * 100)}%)`)
+      .join("、");
+    const qList = (APP_STATE.ebbinghaus_queue || []).slice(0, 4);
+    const qHtml = qList
+      .map(
+        (it, idx) => `
+        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:10px;">
+          <div style="font-size:12px;color:#1d4ed8;font-weight:700;">第 ${idx + 1} 题 · 靶向考点：${escapeHtml(it.kp_name)}（${escapeHtml(it.reason)}）</div>
+          <div style="font-size:14.5px;font-weight:600;margin:8px 0;">${formatMathAndMarkdown(it.stem)}</div>
+          <div style="height:68px;border:1px dashed #cbd5e1;border-radius:6px;padding:6px;font-size:11.5px;color:#94a3b8;">【纸质手写演算作答区】参考核对答案：${escapeHtml(String(it.answer))}</div>
+        </div>`
+      )
+      .join("");
+    document.getElementById("weeklyPaperContent").innerHTML = `
+      <div style="background:#f8fafc;border:1px dashed #94a3b8;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12.5px;">
+        <strong>📊 本周薄弱靶向节点：</strong>${weakNodes}<br/>
+        <strong>🎯 首要错因提醒：</strong>重点防范【${escapeHtml(APP_STATE.parent_briefing.top_error_dim)}】，请写出完整草稿步骤！
+      </div>
+      ${qHtml || "<div>当前暂无待清零错题！</div>"}
+    `;
+    paperModal.classList.remove("hidden");
+  };
+  document.getElementById("btnClosePaperModal").onclick = () =>
+    paperModal.classList.add("hidden");
+  document.getElementById("btnPrintWeeklyPaper").onclick = () => window.print();
+
+  // 视图切换
+  document.querySelectorAll("#viewSwitcher .view-btn").forEach((btn) => {
+    btn.onclick = () => {
+      document
+        .querySelectorAll("#viewSwitcher .view-btn")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const ws = document.getElementById("workspace");
+      const v = btn.dataset.view;
+      ws.className =
+        v === "student"
+          ? "workspace student-only"
+          : v === "parent"
+          ? "workspace parent-only"
+          : "workspace split-mode";
+    };
+  });
+
+  // 切换题目与删除自录题
+  document.getElementById("problemSelect").onchange = async (e) => {
+    const res = await apiPost("/api/problem/select", {
+      problem_id: e.target.value,
+    });
+    if (res.state) renderAll(res.state);
+  };
+
+  document.getElementById("btnDeleteCustomProb").onclick = async () => {
+    if (!APP_STATE || !APP_STATE.current_problem.is_custom) return;
+    const res = await apiPost("/api/problem/delete", {
+      problem_id: APP_STATE.current_problem.id,
+    });
+    if (res.state) renderAll(res.state);
+  };
+
+  // 手写画板工具栏
+  function setPenTool(mode) {
+    ["btnPenBlue", "btnPenRed", "btnEraser"].forEach((id) =>
+      document.getElementById(id).classList.remove("active")
+    );
+    if (mode === "blue") {
+      tutorPad.isEraser = false;
+      tutorPad.color = "#1e3a8a";
+      document.getElementById("btnPenBlue").classList.add("active");
+    } else if (mode === "red") {
+      tutorPad.isEraser = false;
+      tutorPad.color = "#dc2626";
+      document.getElementById("btnPenRed").classList.add("active");
+    } else {
+      tutorPad.isEraser = true;
+      document.getElementById("btnEraser").classList.add("active");
+    }
+  }
+  document.getElementById("btnPenBlue").onclick = () => setPenTool("blue");
+  document.getElementById("btnPenRed").onclick = () => setPenTool("red");
+  document.getElementById("btnEraser").onclick = () => setPenTool("eraser");
+  document.getElementById("btnUndoStroke").onclick = () => tutorPad.undo();
+  document.getElementById("btnClearCanvas").onclick = () => {
+    tutorPad.clear();
+    document.getElementById("draftOcrResultBox").classList.add("hidden");
+  };
+
+  document.getElementById("draftPhotoInput").onchange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      tutorPad.drawImageFile(file, async (dataUrl) => {
+        const res = await apiPost("/api/vision/recognize_draft", {
+          image_data_url: dataUrl,
+          has_uploaded_image: true,
+          stroke_count: tutorPad.strokesCount,
+        });
+        if (res.state) renderAll(res.state);
+      });
+    }
+  };
+
+  document.getElementById("btnRecognizeDraft").onclick = async () => {
+    const res = await apiPost("/api/vision/recognize_draft", {
+      sample_id: tutorPad.activeSampleId,
+      stroke_count: tutorPad.strokesCount,
+      has_uploaded_image: tutorPad.hasUploadedImage,
+      image_data_url:
+        tutorPad.strokesCount > 0 || tutorPad.hasUploadedImage
+          ? tutorPad.toDataURL()
+          : "",
+    });
+    if (res.state) renderAll(res.state);
+  };
+
+  // 拍题识图弹窗事件
+  document.getElementById("btnOpenPhotoModal").onclick = openPhotoModal;
+  document.getElementById("btnQuickPhotoProb").onclick = openPhotoModal;
+  document.getElementById("btnClosePhotoModal").onclick = () =>
+    document.getElementById("photoModal").classList.add("hidden");
+  document.getElementById("btnCancelPhoto").onclick = () =>
+    document.getElementById("photoModal").classList.add("hidden");
+
+  document.getElementById("photoDropzone").onclick = () =>
+    document.getElementById("problemPhotoFileInput").click();
+  document.getElementById("problemPhotoFileInput").onchange = (e) =>
+    loadUploadedProblemFile(e.target.files[0]);
+
+  // 支持全局 Cmd+V / Ctrl+V 粘贴截图识题
+  window.addEventListener("paste", (e) => {
+    const modalOpen = !document
+      .getElementById("photoModal")
+      .classList.contains("hidden");
+    if (!modalOpen || !e.clipboardData) return;
+    for (const item of e.clipboardData.items) {
+      if (item.type.startsWith("image/")) {
+        loadUploadedProblemFile(item.getAsFile());
+        break;
+      }
+    }
+  });
+
+  document.getElementById("photoKpSelect").onchange = (e) => {
+    const grp = document.getElementById("photoNewKpGroup");
+    if (e.target.value === "__NEW_KP__") grp.classList.remove("hidden");
+    else grp.classList.add("hidden");
+  };
+
+  document.getElementById("btnConfirmPhotoOcr").onclick = async () => {
+    const kpVal = document.getElementById("photoKpSelect").value;
+    const stemOverride = document.getElementById("manualStemOverride").value.trim();
+    const ansOverride = document.getElementById("manualAnsOverride").value.trim();
+    const titleOverride = document.getElementById("manualTitleOverride").value.trim();
+
+    const payload = {
+      photo_preset: stemOverride ? "" : selectedPhotoPresetKey,
+      image_data_url: uploadedProblemDataUrl,
+      kp_id: kpVal === "__NEW_KP__" ? "geo_median_auxiliary" : kpVal,
+      new_kp_name:
+        kpVal === "__NEW_KP__"
+          ? document.getElementById("photoNewKpName").value
+          : "",
+      stem: stemOverride,
+      answer: ansOverride,
+      title: titleOverride,
+    };
+
+    const res = await apiPost("/api/vision/recognize_problem", payload);
+    if (!res.ok) {
+      const errEl = document.getElementById("photoErrorTip");
+      errEl.textContent = res.error || "拍题识图失败";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    document.getElementById("photoModal").classList.add("hidden");
+    currentProblemId = null;
+    renderAll(res.state);
+  };
+
+  // 家长事前管控联动
+  async function pushParentConfig() {
+    const res = await apiPost("/api/parent/config", {
+      grade_guardrail: document.getElementById("ctrlGradeGuardrail").value,
+      tutor_mode: document.getElementById("ctrlTutorMode").value,
+      anti_rush_seconds: Number(document.getElementById("ctrlAntiRush").value),
+    });
+    if (res.state) renderAll(res.state);
+  }
+  document.getElementById("ctrlGradeGuardrail").onchange = pushParentConfig;
+  document.getElementById("ctrlTutorMode").onchange = pushParentConfig;
+  document.getElementById("ctrlAntiRush").onchange = pushParentConfig;
+
+  // 重置学情
+  document.getElementById("btnResetDemo").onclick = async () => {
+    currentProblemId = null;
+    activeExamId = null;
+    const res = await apiPost("/api/demo/reset");
+    if (res.state) renderAll(res.state);
+  };
+
+  // 限时测评与考场画板事件
+  document.getElementById("btnOpenExamModal").onclick = openExamSetupModal;
+  document.getElementById("btnParentAssignExam").onclick = openExamSetupModal;
+  document.getElementById("btnCustomPickExam").onclick = openExamSetupModal;
+  document.getElementById("btnCloseExamModal").onclick = () =>
+    document.getElementById("examModal").classList.add("hidden");
+  document.getElementById("btnCancelExamSetup").onclick = () =>
+    document.getElementById("examModal").classList.add("hidden");
+
+  document.getElementById("btnQuickWeakExam").onclick = async () => {
+    const res = await apiPost("/api/exam/assign", {
+      title: "红黄灯薄弱考点闭卷限时测",
+      duration_minutes: 10,
+      strategy: "weak_targeted",
+      use_variants: false,
+    });
+    if (res.state) renderAll(res.state);
+  };
+
+  document.getElementById("btnExamPickWeak").onclick = () => {
+    document.querySelectorAll(".exam-prob-check").forEach((cb) => {
+      cb.checked = cb.dataset.weak === "1";
+    });
+  };
+  document.getElementById("btnExamPickAll").onclick = () => {
+    document.querySelectorAll(".exam-prob-check").forEach((cb) => {
+      cb.checked = true;
+    });
+  };
+  document.getElementById("btnExamPickNone").onclick = () => {
+    document.querySelectorAll(".exam-prob-check").forEach((cb) => {
+      cb.checked = false;
+    });
+  };
+
+  document.getElementById("btnConfirmAssignExam").onclick = async () => {
+    const checkedIds = Array.from(
+      document.querySelectorAll(".exam-prob-check:checked")
+    ).map((cb) => cb.value);
+    const errEl = document.getElementById("examSetupError");
+    if (!checkedIds.length) {
+      errEl.textContent = "请至少勾选 1 道测试题目！";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    const res = await apiPost("/api/exam/assign", {
+      title: document.getElementById("examSetupTitle").value,
+      duration_minutes: Number(document.getElementById("examSetupDuration").value),
+      strategy: "manual",
+      problem_ids: checkedIds,
+      use_variants: document.getElementById("examUseVariantsCheck").checked,
+    });
+    if (!res.ok) {
+      errEl.textContent = res.error || "组卷失败";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    document.getElementById("examModal").classList.add("hidden");
+    renderAll(res.state);
+  };
+
+  document.getElementById("btnExamClearCanvas").onclick = () => {
+    if (examPad) examPad.clear();
+  };
+  document.getElementById("examDraftFileInput").onchange = (e) => {
+    const file = e.target.files[0];
+    if (file && examPad) {
+      examPad.drawImageFile(file);
+    }
+  };
+
+  document.getElementById("btnExamPrev").onclick = () => {
+    if (!APP_STATE || !APP_STATE.active_exam) return;
+    saveCurrentExamCanvasState();
+    if (currentExamQIdx > 0) {
+      currentExamQIdx--;
+      renderStudentExamZone(APP_STATE.active_exam);
+      restoreExamCanvasForQuestion(
+        APP_STATE.active_exam.questions[currentExamQIdx].index
+      );
+    }
+  };
+  document.getElementById("btnExamNext").onclick = () => {
+    if (!APP_STATE || !APP_STATE.active_exam) return;
+    saveCurrentExamCanvasState();
+    if (currentExamQIdx < APP_STATE.active_exam.questions.length - 1) {
+      currentExamQIdx++;
+      renderStudentExamZone(APP_STATE.active_exam);
+      restoreExamCanvasForQuestion(
+        APP_STATE.active_exam.questions[currentExamQIdx].index
+      );
+    }
+  };
+
+  document.getElementById("btnSubmitExamPaper").onclick = () => submitExamNow();
+  document.getElementById("btnExitExamView").onclick = async () => {
+    const res = await apiPost("/api/exam/exit");
+    if (res.state) renderAll(res.state);
+  };
+
+  // 多模态大模型 API 配置弹窗
+  const llmModal = document.getElementById("llmModal");
+  document.getElementById("btnOpenLlmModal").onclick = () => {
+    document.getElementById("llmEnabledCheck").checked = APP_STATE.llm_enabled;
+    document.getElementById("llmBaseUrlInput").value =
+      APP_STATE.llm_base_url ||
+      "https://generativelanguage.googleapis.com/v1beta/openai";
+    document.getElementById("llmModelInput").value =
+      APP_STATE.llm_model || "gemini-2.5-flash";
+    llmModal.classList.remove("hidden");
+  };
+  document.getElementById("btnCloseLlmModal").onclick = () =>
+    llmModal.classList.add("hidden");
+  document.getElementById("btnCancelLlm").onclick = () =>
+    llmModal.classList.add("hidden");
+  document.getElementById("btnSaveLlm").onclick = async () => {
+    const res = await apiPost("/api/settings/llm", {
+      enabled: document.getElementById("llmEnabledCheck").checked ? "1" : "",
+      base_url: document.getElementById("llmBaseUrlInput").value,
+      model: document.getElementById("llmModelInput").value,
+      api_key: document.getElementById("llmApiKeyInput").value,
+    });
+    llmModal.classList.add("hidden");
+    if (res.state) renderAll(res.state);
+  };
+});
+
+</script>
+</body>
+</html>
