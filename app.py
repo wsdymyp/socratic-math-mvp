@@ -1260,6 +1260,8 @@ class TutorRequestHandler(BaseHTTPRequestHandler):
             self._serve_static("index.html")
         elif path.startswith("/static/"):
             self._serve_static(path[len("/static/") :])
+        elif path.lstrip("/") in ("styles.css", "app.js", "standalone_engine.js", "manifest.json", "icon.svg"):
+            self._serve_static(path.lstrip("/"))
         elif path == "/api/state":
             self._send_json(STORE.export_full_state())
         elif path == "/api/parent/weekly_paper":

@@ -2,11 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <title>「数智伴学」零打字家庭数学苏格拉底 ABCD 伴学 · 手写草稿识图 · 限时测评</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <!-- 顶部导航栏 -->
@@ -216,9 +221,9 @@
         </div>
         <div class="row-inline">
           <button class="btn-exam-action" id="btnParentAssignExam">📝 安排限时测试</button>
-          <a href="/api/parent/weekly_paper" target="_blank" class="btn-print-paper">
-            🖨️ 打印《周末15分钟靶向卷》
-          </a>
+          <button type="button" class="btn-print-paper" id="btnOpenWeeklyPaper" style="border:none;cursor:pointer;">
+            🖨️ 查看《周末15分钟靶向卷》
+          </button>
         </div>
       </div>
 
@@ -469,6 +474,41 @@
     </div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <!-- ==================== 弹窗 4：应用内离线《周末 15 分钟靶向清零卷》（适配 Android 手机预览与打印） ==================== -->
+  <div class="modal-backdrop hidden" id="paperModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>🖨️ 「数智伴学」周末 15 分钟数学靶向清零卷</h3>
+        <div class="row-inline">
+          <button class="btn-primary" id="btnPrintWeeklyPaper" style="padding:5px 12px;font-size:12px;">系统打印 / 存为 PDF</button>
+          <button class="btn-close" id="btnClosePaperModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="weeklyPaperContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 安卓手机底部原生导航栏（小屏自动激活） ==================== -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav">
+    <button type="button" class="m-nav-item active" data-mnav="student">
+      <span class="m-icon">🎓</span>
+      <span>孩子伴学</span>
+    </button>
+    <button type="button" class="m-nav-item" data-mnav="photo">
+      <span class="m-icon">📸</span>
+      <span>拍题识图</span>
+    </button>
+    <button type="button" class="m-nav-item" data-mnav="exam">
+      <span class="m-icon">📝</span>
+      <span>安排测试</span>
+    </button>
+    <button type="button" class="m-nav-item" data-mnav="parent">
+      <span class="m-icon">📊</span>
+      <span>家长管控</span>
+    </button>
+  </nav>
+
+  <script src="./standalone_engine.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

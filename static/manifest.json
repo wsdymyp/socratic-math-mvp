@@ -1,0 +1,18 @@
+{
+  "name": "数智伴学 · 家庭数学苏格拉底辅导",
+  "short_name": "数智伴学",
+  "description": "零打字苏格拉底 ABCD 数学启发伴学、手写草稿识图与全域学情管控独立 App",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

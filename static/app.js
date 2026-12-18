@@ -19,18 +19,43 @@ let examSubmitting = false;
 let tutorPad = null;
 let examPad = null;
 
+// 自动检测是否运行在 Android 独立 APK (file://) / GitHub Pages / 无后端服务器环境
+let USE_STANDALONE_ENGINE =
+  window.location.protocol === "file:" ||
+  window.location.hostname.endsWith("github.io") ||
+  Boolean(window.FORCE_STANDALONE_ANDROID);
+
 async function apiGet(url) {
-  const res = await fetch(url);
-  return res.json();
+  if (USE_STANDALONE_ENGINE && window.LocalTutorEngine) {
+    return window.LocalTutorEngine.handleApi(url, "GET");
+  }
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (e) {
+    // 无 Python 后端时无缝自动切换至本地离线引擎！
+    USE_STANDALONE_ENGINE = true;
+    return window.LocalTutorEngine.handleApi(url, "GET");
+  }
 }
 
 async function apiPost(url, payload = {}) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  return res.json();
+  if (USE_STANDALONE_ENGINE && window.LocalTutorEngine) {
+    return window.LocalTutorEngine.handleApi(url, "POST", payload);
+  }
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok && res.status >= 500) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (e) {
+    USE_STANDALONE_ENGINE = true;
+    return window.LocalTutorEngine.handleApi(url, "POST", payload);
+  }
 }
 
 function escapeHtml(str) {
@@ -1063,8 +1088,68 @@ document.addEventListener("DOMContentLoaded", async () => {
   );
 
   const initState = await apiGet("/api/state");
+  // 安卓手机小屏默认聚焦单列“孩子伴学端”，通过底部导航栏丝滑切换
+  if (window.innerWidth <= 860) {
+    document.getElementById("workspace").className = "workspace student-only";
+  }
   renderAll(initState);
   setInterval(updateTimersTick, 1000);
+
+  // 安卓手机底部原生导航栏切换
+  document.querySelectorAll("#mobileBottomNav .m-nav-item").forEach((item) => {
+    item.onclick = () => {
+      const target = item.dataset.mnav;
+      if (target === "photo") {
+        openPhotoModal();
+        return;
+      }
+      if (target === "exam") {
+        openExamSetupModal();
+        return;
+      }
+      document
+        .querySelectorAll("#mobileBottomNav .m-nav-item")
+        .forEach((b) => b.classList.remove("active"));
+      item.classList.add("active");
+      const ws = document.getElementById("workspace");
+      ws.className =
+        target === "parent" ? "workspace parent-only" : "workspace student-only";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  });
+
+  // 应用内离线《周末 15 分钟靶向清零卷》预览与打印
+  const paperModal = document.getElementById("paperModal");
+  document.getElementById("btnOpenWeeklyPaper").onclick = () => {
+    if (!APP_STATE) return;
+    const weakNodes = [...APP_STATE.knowledge_graph]
+      .sort((a, b) => a.mastery - b.mastery)
+      .slice(0, 3)
+      .map((n) => `${escapeHtml(n.name)} (${Math.round(n.mastery * 100)}%)`)
+      .join("、");
+    const qList = (APP_STATE.ebbinghaus_queue || []).slice(0, 4);
+    const qHtml = qList
+      .map(
+        (it, idx) => `
+        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:10px;">
+          <div style="font-size:12px;color:#1d4ed8;font-weight:700;">第 ${idx + 1} 题 · 靶向考点：${escapeHtml(it.kp_name)}（${escapeHtml(it.reason)}）</div>
+          <div style="font-size:14.5px;font-weight:600;margin:8px 0;">${formatMathAndMarkdown(it.stem)}</div>
+          <div style="height:68px;border:1px dashed #cbd5e1;border-radius:6px;padding:6px;font-size:11.5px;color:#94a3b8;">【纸质手写演算作答区】参考核对答案：${escapeHtml(String(it.answer))}</div>
+        </div>`
+      )
+      .join("");
+    document.getElementById("weeklyPaperContent").innerHTML = `
+      <div style="background:#f8fafc;border:1px dashed #94a3b8;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12.5px;">
+        <strong>📊 本周薄弱靶向节点：</strong>${weakNodes}<br/>
+        <strong>🎯 首要错因提醒：</strong>重点防范【${escapeHtml(APP_STATE.parent_briefing.top_error_dim)}】，请写出完整草稿步骤！
+      </div>
+      ${qHtml || "<div>当前暂无待清零错题！</div>"}
+    `;
+    paperModal.classList.remove("hidden");
+  };
+  document.getElementById("btnClosePaperModal").onclick = () =>
+    paperModal.classList.add("hidden");
+  document.getElementById("btnPrintWeeklyPaper").onclick = () => window.print();
 
   // 视图切换
   document.querySelectorAll("#viewSwitcher .view-btn").forEach((btn) => {

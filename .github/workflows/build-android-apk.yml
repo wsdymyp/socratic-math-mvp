@@ -1,0 +1,63 @@
+name: Build Standalone Android APK & Deploy Mobile PWA
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-android-apk:
+    name: Build Installable Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync standalone web engine into Android assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp -r static/* android/app/src/main/assets/www/
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compile Signed Standalone APK
+        run: |
+          gradle -p android assembleRelease
+          cp android/app/build/outputs/apk/release/app-release.apk shuzhi-socratic-math-android.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuzhi-socratic-math-android-apk
+          path: shuzhi-socratic-math-android.apk
+
+      - name: Publish APK to GitHub Releases (Latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "数智伴学 Android 独立离线版 APK (v1.0.0)"
+          body: |
+            ### 📱 安卓手机独立运行安装包
+            下载下方的 **`shuzhi-socratic-math-android.apk`** 发送到安卓手机直接点击安装即可独立运行！
+            - **100% 离线可用**：内置有理数符号代数验算、苏格拉底 `A/B/C/D` 选择题树、BKT 知识追踪、方格手写草稿画板与闭卷限时测评，无需电脑后端服务器。
+            - **支持联网增强**：可在 App 顶部配置多模态视觉大模型 API Key 开启手机实拍题目与自由手写字迹实时 OCR。
+          files: shuzhi-socratic-math-android.apk
+          prerelease: false
+          make_latest: true

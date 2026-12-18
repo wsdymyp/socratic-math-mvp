@@ -1489,3 +1489,84 @@ button {
 .dot-on {
   background: #10b981;
 }
+
+/* ==================== Android 手机原生底部导航与移动端适配 ==================== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  body {
+    padding-bottom: 68px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .topbar {
+    padding: 8px 12px;
+  }
+
+  .brand-sub,
+  .view-switcher,
+  #btnOpenPhotoModal,
+  #btnOpenExamModal {
+    display: none;
+  }
+
+  .brand-title {
+    font-size: 13.5px;
+  }
+
+  .workspace {
+    padding: 10px 10px 24px;
+  }
+
+  .mcq-options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mcq-opt-btn {
+    padding: 13px 14px;
+    font-size: 14.5px;
+  }
+
+  .kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    border-top: 1px solid #cbd5e1;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 90;
+  }
+
+  .m-nav-item {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+
+  .m-nav-item .m-icon {
+    font-size: 18px;
+  }
+
+  .m-nav-item.active {
+    color: #2563eb;
+  }
+}
+
