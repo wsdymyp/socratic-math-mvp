@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>「数智伴学」零打字家庭数学苏格拉底 ABCD 伴学 · 手写草稿识图 · 限时测评</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">📐</span>
+      <div>
+        <div class="brand-title">「数智伴学」家庭数学零打字苏格拉底伴学与全域学情系统</div>
+        <div class="brand-sub">全程 ABCD 启发点选 · 方格手写草稿/拍照识图 · 防盲猜风控 · 闭卷限时测评</div>
+      </div>
+    </div>
+
+    <div class="view-switcher" id="viewSwitcher">
+      <button class="view-btn active" data-view="split">⚡ 双端同屏联调</button>
+      <button class="view-btn" data-view="student">🎓 仅孩子触控端</button>
+      <button class="view-btn" data-view="parent">📊 仅家长管控端</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-top-highlight" id="btnOpenPhotoModal">📸 拍题识图入库</button>
+      <button class="btn-top-exam" id="btnOpenExamModal">📝 安排限时测试</button>
+      <button class="btn-outline" id="btnOpenLlmModal">🤖 视觉大模型 API <span id="llmStatusDot" class="dot-off"></span></button>
+      <button class="btn-ghost" id="btnResetDemo">🔄 重置学情</button>
+    </div>
+  </header>
+
+  <main class="workspace split-mode" id="workspace">
+    <!-- ==================== 左侧：孩子零打字触控平板端 ==================== -->
+    <section class="pane student-pane" id="studentPane">
+      <div class="pane-header student-header">
+        <div class="pane-title-group">
+          <span class="role-badge badge-student" id="studentModeBadge">🎓 孩子触控伴学端（零键盘输入）</span>
+          <span class="guard-pill" id="activeGuardrailBadge">小学五年级·算术思维护栏</span>
+        </div>
+        <div class="timer-group">
+          <span class="lock-tag" id="studentLockTag">🛡️ ABCD 防盲猜保护已开启</span>
+          <span class="think-timer" id="thinkTimerBadge">⏱️ 审题计时 0s</span>
+        </div>
+      </div>
+
+      <!-- ===== 模式 A：限时闭卷考场（手写草稿画板 + ABCD 点选） ===== -->
+      <div id="studentExamZone" class="hidden">
+        <div id="examInProgressCard" class="card exam-active-card">
+          <div class="exam-banner">
+            <div>
+              <div class="exam-badge-pill">📝 限时摸底测试进行中 · 苏格拉底提示已封存</div>
+              <h3 class="exam-title-text" id="examActiveTitle">家庭数学限时摸底测</h3>
+            </div>
+            <div class="exam-countdown-box">
+              <div class="cd-label">剩余时间</div>
+              <div class="cd-clock" id="examCountdownClock">10:00</div>
+            </div>
+          </div>
+
+          <div class="exam-q-nav" id="examQuestionNav"></div>
+
+          <div class="exam-q-body">
+            <div class="row-between">
+              <span class="exam-q-index" id="examQIndexLabel">第 1 / 3 题</span>
+              <span class="grade-chip" id="examQKpLabel">考查考点</span>
+            </div>
+            <div class="stem-content tex-display-box" id="examQStemBox"></div>
+
+            <!-- 考场手写演算草稿板 -->
+            <div class="canvas-wrapper">
+              <div class="row-between" style="margin-bottom:6px;">
+                <span class="field-label">✍️ 考场手写演算区（请动笔演算后再选 ABCD，0 笔草稿将触发盲选风险标记）：</span>
+                <div class="row-inline">
+                  <span class="stroke-pill" id="examStrokeBadge">已写 0 笔</span>
+                  <label class="probe-chip" style="cursor:pointer;">
+                    📷 拍草稿图
+                    <input type="file" id="examDraftFileInput" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" class="probe-chip" id="btnExamClearCanvas">🗑️ 清空画板</button>
+                </div>
+              </div>
+              <canvas id="examDraftCanvas" width="680" height="150" class="grid-canvas"></canvas>
+            </div>
+
+            <!-- 考场 A/B/C/D 触控选项 -->
+            <div style="margin-top:12px;">
+              <div class="field-label" style="margin-bottom:8px;">🎯 请点选本题正确选项（A / B / C / D）：</div>
+              <div class="mcq-options-grid" id="examOptionsGrid"></div>
+            </div>
+          </div>
+
+          <div class="exam-footer-bar">
+            <div class="exam-nav-btns">
+              <button class="btn-secondary" id="btnExamPrev">⬅️ 上一题</button>
+              <button class="btn-primary" id="btnExamNext">下一题 ➡️</button>
+            </div>
+            <button class="btn-success" id="btnSubmitExamPaper">✅ 交卷并查看学情诊断</button>
+          </div>
+        </div>
+
+        <!-- 考后自动阅卷成绩单 -->
+        <div id="examReportCard" class="card exam-report-card hidden">
+          <div class="report-hero" id="examReportHero"></div>
+          <div class="report-items-list" id="examReportItems"></div>
+          <div class="row-between" style="margin-top: 14px;">
+            <span class="probe-hint">💡 点击任意错题的「苏格拉底 ABCD 启发订正」，教练将用分步选择题带你彻底搞懂！</span>
+            <button class="btn-primary" id="btnExitExamView">↩️ 返回日常苏格拉底伴学</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 模式 B：日常零打字苏格拉底 ABCD 启发伴学区 ===== -->
+      <div id="studentTutorZone" class="tutor-zone">
+        <!-- 题目展示与拍题入口 -->
+        <div class="card problem-selector-card">
+          <div class="row-between">
+            <label for="problemSelect" class="field-label">📚 当前练习题目（支持拍照识题）：</label>
+            <div class="row-inline">
+              <span class="grade-chip" id="problemGradeTag">初中七年级</span>
+              <button class="btn-mini-danger hidden" id="btnDeleteCustomProb">🗑️ 删除此题</button>
+              <button class="btn-mini-add" id="btnQuickPhotoProb">📸 拍题识图</button>
+            </div>
+          </div>
+          <select id="problemSelect" class="select-input"></select>
+          <div class="problem-stem-box">
+            <div class="stem-label">📖 原题题面（标准 TeX 排版）</div>
+            <div class="stem-content" id="problemStemText">加载中...</div>
+          </div>
+        </div>
+
+        <!-- 苏格拉底台阶进度条 -->
+        <div class="card ladder-card">
+          <div class="row-between">
+            <span class="section-mini-title">🪜 苏格拉底启发闯关进度（全程点选 ABCD 推进）</span>
+            <span class="dependency-tag" id="hintDependencyBadge">零错选通关态</span>
+          </div>
+          <div class="ladder-steps" id="dynamicLadderSteps"></div>
+        </div>
+
+        <!-- 苏格拉底 A/B/C/D 核心交互卡片 -->
+        <div class="card socratic-mcq-card">
+          <!-- 已通关的历史台阶轨迹 -->
+          <div id="completedStepsTrail" class="completed-trail"></div>
+
+          <!-- 当前激活的苏格拉底选择题 -->
+          <div id="activeStepContainer">
+            <div class="socratic-prompt-header">
+              <span class="stage-pill" id="curStagePill">L1 审题锚定</span>
+              <span class="probe-hint">手指轻点下方 A / B / C / D 回答教练追问</span>
+            </div>
+            <div class="socratic-prompt-tex" id="curPromptTex"></div>
+
+            <!-- ABCD 四个大触控卡片 -->
+            <div class="mcq-options-grid" id="socraticOptionsGrid"></div>
+          </div>
+
+          <!-- 诊断反馈横幅（选错反问 / 防盲猜拦截 / 母题通关提示） -->
+          <div id="socraticFeedbackBanner" class="feedback-banner hidden"></div>
+        </div>
+
+        <!-- 同构变式验真（同样为 A/B/C/D 零打字点选！） -->
+        <div class="card variant-box hidden" id="variantBox">
+          <div class="variant-header">
+            <span>🔐 防“伪掌握”强制闭环：同构变式题独立点选验真</span>
+            <span class="variant-badge" id="variantStatusBadge">请选 A/B/C/D</span>
+          </div>
+          <div class="variant-stem" id="variantStemText"></div>
+          <div class="mcq-options-grid" id="variantOptionsGrid" style="margin-top:10px;"></div>
+          <div id="variantFeedbackBanner" class="feedback-banner hidden" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- iPad 风格方格手写草稿画板 + 纸质草稿拍照识图（彻底告别打字输算式） -->
+        <div class="card draft-card">
+          <div class="row-between" style="margin-bottom: 6px;">
+            <span class="section-mini-title">✍️ 手写演算草稿板 & 纸质草稿拍照识图排雷</span>
+            <span class="stroke-pill" id="tutorStrokeBadge">本题已动笔 0 笔</span>
+          </div>
+
+          <!-- 画板工具栏 & 仿真手写样张 -->
+          <div class="canvas-toolbar">
+            <div class="tool-left">
+              <button type="button" class="tool-btn active" id="btnPenBlue">🖊️ 钢笔</button>
+              <button type="button" class="tool-btn" id="btnPenRed">🖍️ 红笔</button>
+              <button type="button" class="tool-btn" id="btnEraser">🧽 橡皮</button>
+              <button type="button" class="tool-btn" id="btnUndoStroke">↩️ 撤销</button>
+              <button type="button" class="tool-btn" id="btnClearCanvas">🗑️ 清空</button>
+              <label class="tool-btn upload-label">
+                📷 拍纸质草稿照
+                <input type="file" id="draftPhotoInput" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
+            <button type="button" class="btn-secondary" id="btnRecognizeDraft">📸 AI 识图批改草稿</button>
+          </div>
+
+          <!-- 一键载入高仿真手写笔迹样张（方便在电脑上直接测试手写草稿识图排雷） -->
+          <div class="sample-draft-btns" id="handwritingSampleBtns" style="margin-bottom:6px;"></div>
+
+          <canvas id="tutorDraftCanvas" width="700" height="175" class="grid-canvas"></canvas>
+
+          <!-- AI 草稿识图转 TeX 与逐行错因报告区 -->
+          <div id="draftOcrResultBox" class="draft-ocr-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 右侧：家长微信管控、测试组卷与全域学情驾驶舱 ==================== -->
+    <section class="pane parent-pane" id="parentPane">
+      <div class="pane-header parent-header">
+        <div class="pane-title-group">
+          <span class="role-badge badge-parent">家长管控与全域学情驾驶舱</span>
+          <span class="live-indicator"><span class="pulse-dot"></span> 毫秒级行为与动笔监测中</span>
+        </div>
+        <div class="row-inline">
+          <button class="btn-exam-action" id="btnParentAssignExam">📝 安排限时测试</button>
+          <a href="/api/parent/weekly_paper" target="_blank" class="btn-print-paper">
+            🖨️ 打印《周末15分钟靶向卷》
+          </a>
+        </div>
+      </div>
+
+      <!-- 一、事前管控中心 -->
+      <div class="card control-card">
+        <div class="card-title">🛡️ 一、 事前管控策略下发（修改后左侧孩子端即时生效）</div>
+        <div class="control-grid">
+          <div class="ctrl-item">
+            <label>新课标教材与防超纲护栏</label>
+            <select id="ctrlGradeGuardrail" class="select-input">
+              <option value="小学五年级（人教版·算术思维护栏）">小学五年级（人教版·禁用方程护栏）</option>
+              <option value="初中七年级（人教版·一元一次方程）">初中七年级（人教版·一元一次方程）</option>
+              <option value="初中八年级（人教版·全等与函数）">初中八年级（人教版·全等与函数）</option>
+            </select>
+          </div>
+          <div class="ctrl-item">
+            <label>ABCD 防盲猜秒选保护冷却</label>
+            <select id="ctrlAntiRush" class="select-input">
+              <option value="4">新选项弹出前 4 秒防盲选（推荐）</option>
+              <option value="8">前 8 秒强审题冷却（重度防蒙题）</option>
+              <option value="0">关闭秒选冷却（0 秒）</option>
+            </select>
+          </div>
+          <div class="ctrl-item">
+            <label>辅导模式控制</label>
+            <select id="ctrlTutorMode" class="select-input">
+              <option value="strict">严格启发模式（必做同构变式验真）</option>
+              <option value="exam_sprint">考前快速复盘模式</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二、阶段测试安排与历史档案 -->
+      <div class="card exam-manage-card">
+        <div class="row-between" style="margin-bottom: 8px;">
+          <div class="card-title" style="margin-bottom: 0;">📋 二、 限时闭卷测试安排与成绩档案</div>
+          <div class="row-inline">
+            <button class="probe-chip chip-purple" id="btnQuickWeakExam">🎯 一键下发“薄弱红黄灯”限时测</button>
+            <button class="probe-chip" id="btnCustomPickExam">⚙️ 自主选题组卷...</button>
+          </div>
+        </div>
+        <div id="parentExamStatusBox" class="parent-exam-status"></div>
+      </div>
+
+      <!-- 三、事中行为与草稿动笔监测流水 -->
+      <div class="card telemetry-card">
+        <div class="card-title">📡 三、 事中伴学过程监测（防盲猜 ABCD + 草稿动笔笔画追踪）</div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiFocus">18/45m</div>
+            <div class="kpi-label">纯净专注时长</div>
+          </div>
+          <div class="kpi-box kpi-danger">
+            <div class="kpi-val" id="kpiBlindGuess">0</div>
+            <div class="kpi-label">盲猜/秒选拦截</div>
+          </div>
+          <div class="kpi-box kpi-warn">
+            <div class="kpi-val" id="kpiDraftStrokes">0 笔</div>
+            <div class="kpi-label">草稿动笔总笔画</div>
+          </div>
+          <div class="kpi-box kpi-ok">
+            <div class="kpi-val" id="kpiVariantVerified">1</div>
+            <div class="kpi-label">变式/测试真掌握</div>
+          </div>
+        </div>
+        <div class="telemetry-stream" id="telemetryStream"></div>
+      </div>
+
+      <!-- 四、BKT知识热力图 + 五维错因 + 艾宾浩斯 -->
+      <div class="dual-analytics-grid">
+        <div class="card bkt-card">
+          <div class="card-title">🧠 四、 BKT 微颗粒考点掌握热力图</div>
+          <div class="bkt-legend">
+            <span><i class="lg-dot lg-red"></i>&lt;50% 红灯</span>
+            <span><i class="lg-dot lg-yellow"></i>50-77% 黄灯</span>
+            <span><i class="lg-dot lg-green"></i>≥78% 绿灯</span>
+          </div>
+          <div id="bktList" class="bkt-list"></div>
+          <div id="prereqTraceBox" class="prereq-trace-box"></div>
+        </div>
+
+        <div class="card error-card">
+          <div class="card-title">🎯 五、 五维错因归因矩阵（ABCD干扰项自动归因）</div>
+          <div id="errorMatrixList" class="error-matrix-list"></div>
+
+          <div class="card-title" style="margin-top: 16px;">📅 艾宾浩斯强制销账池</div>
+          <div id="ebbinghausList" class="ebbinghaus-list"></div>
+        </div>
+      </div>
+
+      <!-- 六、家长微信简报 -->
+      <div class="card briefing-card">
+        <div class="card-title">💌 六、 家长微信「情绪隔离」1 分钟简报</div>
+        <div class="briefing-content" id="parentBriefingBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 弹窗 1：拍题识图入库（零打字拍照/截图上传 + 练习册实拍样张） ==================== -->
+  <div class="modal-backdrop hidden" id="photoModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>📸 拍题识图入库（自动识别为标准 TeX 题面 + 自动生成苏格拉底 ABCD 选择题树）</h3>
+        <button class="btn-close" id="btnClosePhotoModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- 真实拍照 / 上传 / 粘贴截图区 -->
+        <div class="photo-dropzone" id="photoDropzone">
+          <input type="file" id="problemPhotoFileInput" accept="image/*" capture="environment" class="hidden" />
+          <div id="photoUploadPlaceholder">
+            <div style="font-size:32px;margin-bottom:6px;">📷</div>
+            <div style="font-weight:700;font-size:14.5px;color:#1e293b;">点击拍照 / 上传作业题照片，或直接按 <code>Cmd + V</code> 粘贴题目截图</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">系统将自动提取数学公式并拆解为 L1~L4 苏格拉底 A/B/C/D 启发选择题，学生全程无需打字！</div>
+          </div>
+          <div id="photoPreviewWrap" class="hidden">
+            <img id="uploadedProblemImg" alt="题目照片预览" class="uploaded-preview-img" />
+            <div style="font-size:12px;color:#059669;font-weight:700;margin-top:6px;">✅ 已载入题目图片，点击下方「开始 AI 识题入库」即可生成 ABCD 启发任务！</div>
+          </div>
+        </div>
+
+        <!-- 内置仿真练习册实拍样张（一键体验拍题识图） -->
+        <div style="margin-top: 14px;">
+          <div class="field-label" style="margin-bottom: 8px;">⚡ 没有现成照片？一键点击下方【练习册实拍样张】体验识图转 ABCD 苏格拉底树：</div>
+          <div class="photo-samples-grid" id="photoSamplesGrid"></div>
+        </div>
+
+        <!-- 绑定考点（支持新建考点） -->
+        <div class="form-grid-2" style="margin-top: 12px;">
+          <div class="form-group" style="margin-top:0;">
+            <label>归属 BKT 追踪考点</label>
+            <select id="photoKpSelect" class="select-input"></select>
+          </div>
+          <div class="form-group hidden" id="photoNewKpGroup" style="margin-top:0;">
+            <label>✨ 新建考点名称（同步加入右侧热力图）</label>
+            <input type="text" id="photoNewKpName" class="text-input" placeholder="如：直角三角形折叠勾股模型" />
+          </div>
+        </div>
+
+        <!-- 可选折叠：家长/教师手动微调题面（不强制打字） -->
+        <details class="advanced-details">
+          <summary>👩‍🏫 家长/教师可选微调（如需手动指定 TeX 题面或答案可展开，学生无需操作）</summary>
+          <div class="form-group">
+            <label>题面内容（支持 $...$ TeX 公式）</label>
+            <textarea id="manualStemOverride" class="draft-textarea" rows="2" placeholder="留空则直接使用上方图片 OCR 识别结果"></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>指定标准答案（选填）</label>
+              <input type="text" id="manualAnsOverride" class="text-input" placeholder="系统会自动以此答案生成 ABCD 四个迷惑选项" />
+            </div>
+            <div class="form-group">
+              <label>题目标题（选填）</label>
+              <input type="text" id="manualTitleOverride" class="text-input" placeholder="留空自动提取" />
+            </div>
+          </div>
+        </details>
+
+        <div id="photoErrorTip" class="error-tip hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnCancelPhoto">取消</button>
+        <button class="btn-primary" id="btnConfirmPhotoOcr">🚀 开始 AI 识题并生成 ABCD 伴学</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：安排限时测试组卷工作台 ==================== -->
+  <div class="modal-backdrop hidden" id="examModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>📝 安排家庭数学限时闭卷测试（手写打草稿 + ABCD 点选 · 自动封存提示）</h3>
+        <button class="btn-close" id="btnCloseExamModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>测试卷名称</label>
+            <input type="text" id="examSetupTitle" class="text-input" value="家庭数学薄弱点限时摸底测" />
+          </div>
+          <div class="form-group">
+            <label>考试限时（到时自动收卷批改）</label>
+            <select id="examSetupDuration" class="select-input">
+              <option value="5">5 分钟（随堂快测）</option>
+              <option value="10" selected>10 分钟（推荐小测）</option>
+              <option value="15">15 分钟（周度靶向测）</option>
+              <option value="30">30 分钟（单元综合测）</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row" style="background:#fffbeb;padding:8px 10px;border-radius:7px;border:1px solid #fde68a;">
+          <input type="checkbox" id="examUseVariantsCheck" />
+          <span>🔄 <strong>防背题模式</strong>：自动抽取各题的「同构变式 ABCD 选择题」组卷，检验真实迁移能力！</span>
+        </label>
+
+        <div class="row-between" style="margin: 10px 0 6px;">
+          <span class="field-label">勾选纳入本次测试的题目（含拍题识图入库题）：</span>
+          <div class="row-inline">
+            <button type="button" class="probe-chip chip-purple" id="btnExamPickWeak">🎯 智能勾选薄弱题</button>
+            <button type="button" class="probe-chip" id="btnExamPickAll">全选</button>
+            <button type="button" class="probe-chip" id="btnExamPickNone">清空</button>
+          </div>
+        </div>
+
+        <div id="examProblemPickerList" class="exam-picker-list"></div>
+        <div id="examSetupError" class="error-tip hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnCancelExamSetup">取消</button>
+        <button class="btn-top-exam" id="btnConfirmAssignExam">🚀 立即下发至孩子端开考</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：配置多模态视觉大模型 API（可选） ==================== -->
+  <div class="modal-backdrop hidden" id="llmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🤖 可选接入多模态视觉大模型 API（支持任意实拍题目与自由手写字迹 OCR）</h3>
+        <button class="btn-close" id="btnCloseLlmModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-tip">
+          💡 本原型内置了离线练习册拍题样张与高仿真手写草稿笔迹引擎，<strong>无需 API Key 即可完整体验全部功能</strong>。若填入支持视觉（Vision）的模型接口（如 <code>gemini-2.5-flash</code> / <code>qwen-vl-max</code> / <code>gpt-4o</code>），即可对任意手机实拍照片与手写字迹做实时视觉 OCR！
+        </p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="llmEnabledCheck" />
+          <span>启用多模态视觉大模型实时实拍识图</span>
+        </label>
+        <div class="form-group">
+          <label>OpenAI 兼容 Base URL</label>
+          <input type="text" id="llmBaseUrlInput" class="text-input" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" />
+        </div>
+        <div class="form-group">
+          <label>多模态 Model 名称</label>
+          <input type="text" id="llmModelInput" class="text-input" placeholder="gemini-2.5-flash / qwen-vl-max / gpt-4o" />
+        </div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="password" id="llmApiKeyInput" class="text-input" placeholder="填入你的 API Key..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnCancelLlm">取消</button>
+        <button class="btn-primary" id="btnSaveLlm">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

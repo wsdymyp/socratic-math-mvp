@@ -1,0 +1,12 @@
+# Python & SQLite runtime files
+__pycache__/
+*.py[cod]
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# macOS & Editor files
+.DS_Store
+.vscode/
+.idea/
